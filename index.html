@@ -389,12 +389,22 @@
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-2 pt-2">
+     <div class="bg-gray-950 p-3 rounded-2xl border border-amber-500/30 space-y-2 text-xs">
+        <label class="block text-amber-400 font-semibold">🎟️ Meghívó link / kód beillesztése (ha linkkel kaptad)</label>
+        <div class="flex gap-2">
+          <input type="text" id="pasteInviteInput" placeholder="Illeszd be ide a kapott linket vagy kódot..." class="flex-1 min-w-0 bg-gray-900 border border-gray-700 rounded-xl px-3 min-h-[40px] text-base sm:text-xs text-white">
+          <button onclick="applyPastedInvite()" class="bg-amber-500 text-gray-950 font-bold px-3.5 min-h-[40px] rounded-xl text-xs shrink-0 cursor-pointer">
+            Betöltés
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
         <button onclick="saveSettings()" class="flex-1 bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold min-h-[44px] rounded-xl text-xs cursor-pointer">
           Mentés és szinkronizálás
         </button>
         <button onclick="copyShareLink()" class="bg-gray-800 active:scale-95 hover:bg-gray-700 text-amber-400 border border-amber-500/30 font-semibold px-4 min-h-[44px] rounded-xl text-xs cursor-pointer">
-          🔗 Meghívó link Cicának
+          🔗 Meghívó link másolása
         </button>
       </div>
     </div>
@@ -632,6 +642,31 @@
       const url = `${window.location.origin}${window.location.pathname}#setup=${payload}`;
       navigator.clipboard.writeText(url);
       alert("Meghívó link a vágólapra másolva! Küldd el Cicának, és ha megnyitja, azonnal szinkronizál.");
+    }
+    async function applyPastedInvite() {
+      const raw = document.getElementById("pasteInviteInput").value.trim();
+      if (!raw) return;
+      try {
+        const code = raw.includes("#setup=") ? raw.split("#setup=")[1] : raw;
+        const decoded = JSON.parse(atob(code));
+        localStorage.setItem("private_oscar_cfg", JSON.stringify(decoded));
+        config = { ...config, ...decoded };
+        document.getElementById("cfgTmdbKey").value = config.tmdbKey || "";
+        document.getElementById("cfgBinId").value = config.binId || "";
+        document.getElementById("cfgBinKey").value = config.binKey || "";
+        document.getElementById("cfgP1Name").value = config.p1Name || "Maci";
+        document.getElementById("cfgP2Name").value = config.p2Name || "Cica";
+        document.getElementById("pasteInviteInput").value = "";
+        closeModal("settingsModal");
+        hideBanner();
+        await loadMovies();
+        mergeMovieYearsIntoSeasons();
+        renderSeasonDropdown();
+        renderAll();
+        alert("✅ Sikeres szinkronizálás! Betöltődött a közös lista.");
+      } catch (e) {
+        alert("❌ Hibás meghívó link vagy kód! Másold ki újra teljes egészében.");
+      }
     }
 
     async function manualRefresh() {
