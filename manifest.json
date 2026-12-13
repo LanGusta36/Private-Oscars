@@ -1,25 +1,33 @@
 {
+  "id": "/Private-Oscars/",
   "name": "Privát Oscar – Maci & Cica",
   "short_name": "Privát Oscar",
   "description": "Közös filmes adatbázis és Privát Oscar díjátadó",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/Private-Oscars/index.html",
+  "scope": "/Private-Oscars/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b0d12",
   "theme_color": "#0b0d12",
+  "categories": ["entertainment", "lifestyle"],
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./icon-512.png",
+      "src": "/Private-Oscars/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/Private-Oscars/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/Private-Oscars/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
