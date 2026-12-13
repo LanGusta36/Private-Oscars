@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0d12" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -10,70 +10,80 @@
   <meta name="apple-mobile-web-app-title" content="Privát Oscar" />
   <title>Privát Oscar & Közös Filmlista</title>
 
-  <!-- Valódi fájl alapú ikonok & PWABuilder kompatibilis Manifest -->
+  <!-- PWABuilder kompatibilis Manifest & Faviconok -->
   <link rel="manifest" href="./manifest.json" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0d12'/%3E%3Cpath fill='%23d4af37' d='M160 96h192v32c0 68-42 125-102 142v58h54c18 0 32 14 32 32v24H176v-24c0-18 14-32 32-32h54v-58c-60-17-102-74-102-142V96zm-32 24h32v64c-26-8-44-32-44-60 0-2 5-4 12-4zm256 0c7 0 12 2 12 4 0 28-18 52-44 60v-64h32zM144 400h224v32H144v-32z'/%3E%3C/svg%3E" />
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-<link rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0d12'/%3E%3Cpath fill='%23d4af37' d='M160 96h192v32c0 68-42 125-102 142v58h54c18 0 32 14 32 32v24H176v-24c0-18 14-32 32-32h54v-58c-60-17-102-74-102-142V96zm-32 24h32v64c-26-8-44-32-44-60 0-2 5-4 12-4zm256 0c7 0 12 2 12 4 0 28-18 52-44 60v-64h32zM144 400h224v32H144v-32z'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  html, body {
-    font-family: 'Inter', sans-serif;
-    background-color: #0b0d12;
-    color: #f3f4f6;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .font-oscar {
-    font-family: 'Cinzel', serif;
-  }
-  .gold-gradient {
-    background: linear-gradient(135deg, #f5d061 0%, #d4af37 50%, #aa8220 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .gold-border {
-    border: 1px solid rgba(212, 175, 55, 0.65);
-    box-shadow: 0 0 18px rgba(212, 175, 55, 0.22);
-  }
-  .card-hover {
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-  }
-  @media (hover: hover) {
-    .card-hover:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
-  }
-  .pb-safe {
-    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-  }
-  .pt-safe {
-    padding-top: env(safe-area-inset-top);
-  }
-  .no-scrollbar {
-    -webkit-overflow-scrolling: touch;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0d12;
+      color: #f3f4f6;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-oscar {
+      font-family: 'Cinzel', serif;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f5d061 0%, #d4af37 50%, #aa8220 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-border {
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.22);
+    }
+    .card-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    @media (hover: hover) {
+      .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+      }
+    }
+    /* Felső állapotsor védelme (Xiaomi HyperOS & Samsung One UI) */
+    .header-safe {
+      padding-top: max(1.1rem, env(safe-area-inset-top));
+    }
+    /* Alsó navigáció védelme (Samsung 3 gombos sáv & gesztusvezérlés) */
+    .nav-bottom-safe {
+      padding-bottom: max(2.6rem, env(safe-area-inset-bottom));
+    }
+    .modal-bottom-safe {
+      padding-bottom: max(2.2rem, env(safe-area-inset-bottom));
+    }
+    .no-scrollbar {
+      -webkit-overflow-scrolling: touch;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
 
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: #11141d; }
-  ::-webkit-scrollbar-thumb { background: #2a3042; border-radius: 4px; }
-</style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #11141d; }
+    ::-webkit-scrollbar-thumb { background: #2a3042; border-radius: 4px; }
+  </style>
 </head>
-<body class="min-h-screen pb-24 md:pb-6">
+<body class="min-h-screen pb-36 md:pb-6">
 
-<!-- Top Navbar -->
-  <header class="sticky top-0 z-40 bg-[#0b0d12]/95 backdrop-blur-md border-b border-gray-800 pt-safe">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 bg-[#0b0d12]/95 backdrop-blur-md border-b border-gray-800 header-safe w-full">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
       <!-- Felső / Bal oldal: Ikon + Teljes cím -->
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 min-w-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-9 h-9 rounded-xl border border-amber-500/30 shrink-0">
             <rect width="512" height="512" rx="112" fill="#0b0d12"/>
@@ -86,14 +96,14 @@
             </defs>
             <path fill="url(#oscarHeaderGrad)" d="M160 96h192v32c0 68-42 125-102 142v58h54c18 0 32 14 32 32v24H176v-24c0-18 14-32 32-32h54v-58c-60-17-102-74-102-142V96zm-32 24h32v64c-26-8-44-32-44-60 0-2 5-4 12-4zm256 0c7 0 12 2 12 4 0 28-18 52-44 60v-64h32zM144 400h224v32H144v-32z"/>
           </svg>
-          <div>
-            <h1 class="font-oscar text-lg sm:text-xl md:text-2xl font-bold gold-gradient tracking-wide leading-tight">PRIVÁT OSCAR</h1>
-            <p class="text-[11px] sm:text-xs text-gray-400">Maci & Cica • Közös filmes adatbázis</p>
+          <div class="min-w-0">
+            <h1 class="font-oscar text-base sm:text-xl md:text-2xl font-bold gold-gradient tracking-wide leading-tight truncate">PRIVÁT OSCAR</h1>
+            <p class="text-[11px] sm:text-xs text-gray-400 truncate">Maci & Cica • Közös filmes adatbázis</p>
           </div>
         </div>
 
-        <!-- Mobilon jobb felül: csak a Beállítások fogaskerék -->
-        <button onclick="openModal('settingsModal')" title="Beállítások" class="sm:hidden bg-gray-800 active:scale-95 text-gray-300 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer">
+        <!-- Mobilon jobb felül: Beállítások fogaskerék -->
+        <button onclick="openModal('settingsModal')" title="Beállítások" class="sm:hidden bg-gray-800 active:scale-95 text-gray-300 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer shrink-0">
           ⚙️
         </button>
       </div>
@@ -136,20 +146,20 @@
   </header>
 
   <!-- Mobile Bottom Navigation Bar -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0d12]/95 backdrop-blur-lg border-t border-gray-800 grid grid-cols-4 pb-safe">
-    <button onclick="switchTab('library')" id="mob-tab-library" class="mob-tab-btn flex flex-col items-center justify-center py-2 text-amber-400 active:scale-95 transition">
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0b0d12]/95 backdrop-blur-lg border-t border-gray-800 grid grid-cols-4 pt-1.5 nav-bottom-safe">
+    <button onclick="switchTab('library')" id="mob-tab-library" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-amber-400 active:scale-95 transition">
       <span class="text-xl leading-none">🎬</span>
       <span class="text-[11px] font-semibold mt-1">Filmlista</span>
     </button>
-    <button onclick="switchTab('columns')" id="mob-tab-columns" class="mob-tab-btn flex flex-col items-center justify-center py-2 text-gray-400 active:scale-95 transition">
+    <button onclick="switchTab('columns')" id="mob-tab-columns" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition">
       <span class="text-xl leading-none">📊</span>
       <span class="text-[11px] font-medium mt-1">Műfajok</span>
     </button>
-    <button onclick="switchTab('oscars')" id="mob-tab-oscars" class="mob-tab-btn flex flex-col items-center justify-center py-2 text-gray-400 active:scale-95 transition">
+    <button onclick="switchTab('oscars')" id="mob-tab-oscars" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition">
       <span class="text-xl leading-none">🏆</span>
       <span class="text-[11px] font-medium mt-1">Oscar Gála</span>
     </button>
-    <button onclick="switchTab('import')" id="mob-tab-import" class="mob-tab-btn flex flex-col items-center justify-center py-2 text-gray-400 active:scale-95 transition">
+    <button onclick="switchTab('import')" id="mob-tab-import" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition">
       <span class="text-xl leading-none">📥</span>
       <span class="text-[11px] font-medium mt-1">Import</span>
     </button>
@@ -159,7 +169,7 @@
   <div id="statusBanner" class="hidden bg-amber-950/80 border-b border-amber-700/50 text-amber-200 text-xs py-2 px-4 text-center"></div>
 
   <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-3.5 sm:py-6">
+  <main class="max-w-7xl w-full mx-auto px-3.5 sm:px-4 py-3.5 sm:py-6">
 
     <!-- Top Live Stats -->
     <section class="flex lg:grid lg:grid-cols-9 gap-2 overflow-x-auto no-scrollbar pb-1 mb-4 sm:mb-6" id="statsBar"></section>
@@ -174,7 +184,7 @@
             <input type="checkbox" id="onlyNewReleaseFilter" onchange="renderCurrentView()" class="accent-red-500 w-4 h-4 rounded">
             <span>Premier</span>
           </label>
-          <input type="text" id="localSearchInput" oninput="renderCurrentView()" placeholder="Keresés a listában..." class="flex-1 sm:w-48 bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[40px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
+          <input type="text" id="localSearchInput" oninput="renderCurrentView()" placeholder="Keresés a listában..." class="flex-1 min-w-0 sm:w-48 bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[40px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
         </div>
       </div>
 
@@ -265,7 +275,7 @@
 
   <!-- ADD / REPLACE MOVIE MODAL -->
   <div id="addModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden pb-safe">
+    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden modal-bottom-safe">
       <div class="p-4 border-b border-gray-800 flex items-center justify-between">
         <h3 id="addModalTitle" class="font-bold text-base sm:text-lg text-white">🎬 Új közös film keresése</h3>
         <button onclick="closeAddModal()" class="text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-gray-800 text-xl leading-none cursor-pointer">&times;</button>
@@ -273,8 +283,8 @@
 
       <div class="p-4 space-y-4 overflow-y-auto">
         <div class="flex gap-2">
-          <input type="text" id="tmdbSearchInput" onkeyup="if(event.key==='Enter') searchTMDB()" placeholder="Cím (pl. Running Man 2025)..." class="flex-1 bg-gray-950 border border-gray-700 rounded-xl px-3.5 min-h-[46px] text-base sm:text-sm text-white focus:outline-none focus:border-amber-400">
-          <button onclick="searchTMDB()" class="bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold px-4 sm:px-5 min-h-[46px] rounded-xl text-sm cursor-pointer">
+          <input type="text" id="tmdbSearchInput" onkeyup="if(event.key==='Enter') searchTMDB()" placeholder="Cím (pl. Running Man 2025)..." class="flex-1 min-w-0 bg-gray-950 border border-gray-700 rounded-xl px-3.5 min-h-[46px] text-base sm:text-sm text-white focus:outline-none focus:border-amber-400">
+          <button onclick="searchTMDB()" class="bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold px-4 sm:px-5 min-h-[46px] rounded-xl text-sm cursor-pointer shrink-0">
             Keresés
           </button>
         </div>
@@ -338,7 +348,7 @@
 
   <!-- SETTINGS MODAL -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto pb-safe">
+    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto modal-bottom-safe">
       <div class="flex items-center justify-between border-b border-gray-800 pb-3">
         <h3 class="font-bold text-lg text-white">⚙️ Adatbázis, Szezonok & Nevek</h3>
         <button onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-gray-800 text-xl leading-none cursor-pointer">&times;</button>
@@ -449,7 +459,6 @@
       renderSeasonDropdown();
       syncSeasonInputs();
 
-      // Visszaállítjuk az utoljára nézett fület
       if (state.activeTab && ["library", "columns", "oscars", "import"].includes(state.activeTab)) {
         switchTab(state.activeTab, false);
       }
@@ -488,7 +497,6 @@
       const sel = document.getElementById("seasonSelect");
       if (!sel) return;
 
-      // Biztosítjuk, hogy a mentett activeSeason létezzen a listában
       if (state.activeSeason !== "all") {
         const num = parseInt(state.activeSeason, 10);
         if (!isNaN(num) && !state.seasons.includes(num)) {
@@ -1026,11 +1034,11 @@
       const newReleasesCount = list.filter(m => m.releaseYear === targetYear).length;
 
       let html = `
-        <div class="min-w-[96px] lg:min-w-0 bg-gray-900 border border-gray-800 rounded-xl p-2.5 sm:p-3 shrink-0">
+        <div class="min-w-[92px] lg:min-w-0 bg-gray-900 border border-gray-800 rounded-xl p-2.5 sm:p-3 shrink-0">
           <div class="text-[10px] sm:text-[11px] text-gray-400">Összes nézett</div>
           <div class="text-base sm:text-xl font-bold text-white mt-0.5">${totalCount} db</div>
         </div>
-        <div class="min-w-[96px] lg:min-w-0 bg-red-950/30 border border-red-900/50 rounded-xl p-2.5 sm:p-3 shrink-0">
+        <div class="min-w-[92px] lg:min-w-0 bg-red-950/30 border border-red-900/50 rounded-xl p-2.5 sm:p-3 shrink-0">
           <div class="text-[10px] sm:text-[11px] text-red-300">${state.activeSeason === 'all' ? 'Aktuális' : targetYear} premier</div>
           <div class="text-base sm:text-xl font-bold text-red-400 mt-0.5">${newReleasesCount} db</div>
         </div>
@@ -1040,7 +1048,7 @@
         const gAll = list.filter(m => m.genres.includes(g)).length;
         const gNew = list.filter(m => m.genres.includes(g) && m.releaseYear === targetYear).length;
         html += `
-          <div onclick="quickFilterGenre('${g}')" class="min-w-[96px] lg:min-w-0 bg-gray-900/80 active:bg-gray-800 hover:bg-gray-800 border border-gray-800 rounded-xl p-2.5 sm:p-3 cursor-pointer transition shrink-0">
+          <div onclick="quickFilterGenre('${g}')" class="min-w-[92px] lg:min-w-0 bg-gray-900/80 active:bg-gray-800 hover:bg-gray-800 border border-gray-800 rounded-xl p-2.5 sm:p-3 cursor-pointer transition shrink-0">
             <div class="text-[10px] sm:text-[11px] text-gray-400 truncate">${g}</div>
             <div class="flex items-baseline gap-1 mt-0.5">
               <span class="text-sm sm:text-lg font-bold text-gray-100">${gAll}</span>
@@ -1207,7 +1215,6 @@
       const targetObj = state.movies.find(m => m.id === movieId);
       const seasonYear = targetObj ? targetObj.watchedYear : getActiveSeasonYear();
 
-      // Csak ugyanabban a szezonban töröljük a korábbi választást
       state.movies.forEach(m => {
         if (m.watchedYear === seasonYear) {
           if (!m[field]) m[field] = [];
