@@ -69,41 +69,50 @@
 </head>
 <body class="min-h-screen pb-24 md:pb-6">
 
-  <!-- Top Navbar -->
+<!-- Top Navbar -->
   <header class="sticky top-0 z-40 bg-[#0b0d12]/95 backdrop-blur-md border-b border-gray-800 pt-safe">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-9 h-9 rounded-xl border border-amber-500/30 shrink-0">
-  <rect width="512" height="512" rx="112" fill="#0b0d12"/>
-  <defs>
-    <linearGradient id="oscarHeaderGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f5d061"/>
-      <stop offset="50%" stop-color="#d4af37"/>
-      <stop offset="100%" stop-color="#aa8220"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#oscarHeaderGrad)" d="M160 96h192v32c0 68-42 125-102 142v58h54c18 0 32 14 32 32v24H176v-24c0-18 14-32 32-32h54v-58c-60-17-102-74-102-142V96zm-32 24h32v64c-26-8-44-32-44-60 0-2 5-4 12-4zm256 0c7 0 12 2 12 4 0 28-18 52-44 60v-64h32zM144 400h224v32H144v-32z"/>
-</svg>
-        <div class="truncate">
-          <h1 class="font-oscar text-base sm:text-xl md:text-2xl font-bold gold-gradient tracking-wide truncate">PRIVÁT OSCAR</h1>
-          <p class="hidden sm:block text-xs text-gray-400">Maci & Cica • Közös filmes adatbázis</p>
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <!-- Felső / Bal oldal: Ikon + Teljes cím -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-9 h-9 rounded-xl border border-amber-500/30 shrink-0">
+            <rect width="512" height="512" rx="112" fill="#0b0d12"/>
+            <defs>
+              <linearGradient id="oscarHeaderGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f5d061"/>
+                <stop offset="50%" stop-color="#d4af37"/>
+                <stop offset="100%" stop-color="#aa8220"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#oscarHeaderGrad)" d="M160 96h192v32c0 68-42 125-102 142v58h54c18 0 32 14 32 32v24H176v-24c0-18 14-32 32-32h54v-58c-60-17-102-74-102-142V96zm-32 24h32v64c-26-8-44-32-44-60 0-2 5-4 12-4zm256 0c7 0 12 2 12 4 0 28-18 52-44 60v-64h32zM144 400h224v32H144v-32z"/>
+          </svg>
+          <div>
+            <h1 class="font-oscar text-lg sm:text-xl md:text-2xl font-bold gold-gradient tracking-wide leading-tight">PRIVÁT OSCAR</h1>
+            <p class="text-[11px] sm:text-xs text-gray-400">Maci & Cica • Közös filmes adatbázis</p>
+          </div>
         </div>
+
+        <!-- Mobilon jobb felül: csak a Beállítások fogaskerék -->
+        <button onclick="openModal('settingsModal')" title="Beállítások" class="sm:hidden bg-gray-800 active:scale-95 text-gray-300 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer">
+          ⚙️
+        </button>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button onclick="manualRefresh()" title="Frissítés a felhőből" class="bg-gray-800 active:scale-95 hover:bg-gray-700 text-gray-200 text-xs font-medium min-h-[38px] px-2.5 rounded-xl flex items-center gap-1 transition cursor-pointer">
-          🔄 <span class="hidden md:inline">Szinkron</span>
+      <!-- Alsó sor mobilon / Jobb oldal gépen: Vezérlők -->
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <button onclick="manualRefresh()" title="Frissítés a felhőből" class="bg-gray-800 active:scale-95 hover:bg-gray-700 text-gray-200 text-xs font-medium min-h-[38px] px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
+          🔄 <span>Szinkron</span>
         </button>
 
         <!-- Dinamikus Szezonválasztó -->
-        <select id="seasonSelect" onchange="handleSeasonSelectChange()" class="bg-gray-900 border border-gray-700 text-xs sm:text-sm rounded-xl min-h-[38px] px-2.5 text-amber-400 font-semibold focus:outline-none focus:border-amber-500">
+        <select id="seasonSelect" onchange="handleSeasonSelectChange()" class="flex-1 sm:flex-initial sm:w-32 bg-gray-900 border border-gray-700 text-xs sm:text-sm rounded-xl min-h-[38px] px-3 text-amber-400 font-semibold focus:outline-none focus:border-amber-500">
         </select>
 
-        <button onclick="openModal('addModal')" class="bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold text-xs sm:text-sm min-h-[38px] px-3 rounded-xl flex items-center gap-1 transition cursor-pointer">
-          <span class="text-base leading-none">+</span> <span class="hidden sm:inline">Film</span>
+        <button onclick="openModal('addModal')" class="bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold text-xs sm:text-sm min-h-[38px] px-3.5 rounded-xl flex items-center justify-center gap-1 transition cursor-pointer shrink-0">
+          <span class="text-base leading-none">+</span> <span>Film</span>
         </button>
 
-        <button onclick="openModal('settingsModal')" title="Beállítások" class="bg-gray-800 active:scale-95 hover:bg-gray-700 text-gray-300 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer">
+        <button onclick="openModal('settingsModal')" title="Beállítások" class="hidden sm:flex bg-gray-800 active:scale-95 hover:bg-gray-700 text-gray-300 min-h-[38px] min-w-[38px] items-center justify-center rounded-xl transition cursor-pointer shrink-0">
           ⚙️
         </button>
       </div>
