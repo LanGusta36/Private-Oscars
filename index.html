@@ -132,7 +132,7 @@
       </div>
     </section>
 
-    <!-- VIEW 3: PRIVATE OSCAR GALA (RÓBERT vs ALINA) -->
+    <!-- VIEW 3: PRIVATE OSCAR GALA (MACI vs CICA) -->
     <section id="view-oscars" class="hidden space-y-6">
 
       <!-- Mode Switcher & Header -->
@@ -152,7 +152,7 @@
         </div>
       </div>
 
-      <!-- Összehasonlító Dicsőségtábla (Róbert vs Alina) -->
+      <!-- Összehasonlító Dicsőségtábla (Maci vs Cica) -->
       <div id="oscarWinnersSummary" class="bg-gray-900/95 border border-gray-800 rounded-2xl p-5 space-y-4">
         <!-- Dynamically populated -->
       </div>
@@ -273,12 +273,12 @@
       <div class="space-y-3 text-xs">
         <div class="grid grid-cols-2 gap-3 bg-gray-950 p-3 rounded-xl border border-gray-800">
           <div>
-            <label class="block text-blue-400 font-semibold mb-1">💙 1. szavazó neve</label>
-            <input type="text" id="cfgP1Name" placeholder="pl. Róbert" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-white">
+            <label class="block text-blue-400 font-semibold mb-1">🐻 1. szavazó neve</label>
+            <input type="text" id="cfgP1Name" placeholder="pl. Maci" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-white">
           </div>
           <div>
-            <label class="block text-pink-400 font-semibold mb-1">🩷 2. szavazó neve</label>
-            <input type="text" id="cfgP2Name" placeholder="pl. Alina" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-white">
+            <label class="block text-pink-400 font-semibold mb-1">🐱 2. szavazó neve</label>
+            <input type="text" id="cfgP2Name" placeholder="pl. Cica" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-white">
           </div>
         </div>
 
@@ -301,7 +301,7 @@
           Mentés és szinkronizálás
         </button>
         <button onclick="copyShareLink()" class="bg-gray-800 hover:bg-gray-700 text-amber-400 border border-amber-500/30 font-semibold px-4 py-2.5 rounded-xl text-xs cursor-pointer">
-          🔗 Meghívó link másolása Alinának
+          🔗 Meghívó link másolása Cicának
         </button>
       </div>
     </div>
@@ -342,8 +342,8 @@
       tmdbKey: "",
       binId: "",
       binKey: "",
-      p1Name: "Róbert",
-      p2Name: "Alina"
+      p1Name: "Maci",
+      p2Name: "Cica"
     };
 
     // --- INIT & CONFIG ---
@@ -376,22 +376,25 @@
       if (saved) {
         config = { ...config, ...JSON.parse(saved) };
       }
-      if (!config.p2Name || config.p2Name === "Barátnőm") {
-        config.p2Name = "Alina";
+      if (!config.p1Name || config.p1Name === "Róbert") {
+        config.p1Name = "Maci";
+      }
+      if (!config.p2Name || config.p2Name === "Barátnőm" || config.p2Name === "Alina") {
+        config.p2Name = "Cica";
       }
       document.getElementById("cfgTmdbKey").value = config.tmdbKey || "";
       document.getElementById("cfgBinId").value = config.binId || "";
       document.getElementById("cfgBinKey").value = config.binKey || "";
-      document.getElementById("cfgP1Name").value = config.p1Name || "Róbert";
-      document.getElementById("cfgP2Name").value = config.p2Name || "Alina";
+      document.getElementById("cfgP1Name").value = config.p1Name || "Maci";
+      document.getElementById("cfgP2Name").value = config.p2Name || "Cica";
     }
 
     async function saveSettings() {
       config.tmdbKey = document.getElementById("cfgTmdbKey").value.trim();
       config.binId = document.getElementById("cfgBinId").value.trim();
       config.binKey = document.getElementById("cfgBinKey").value.trim();
-      config.p1Name = document.getElementById("cfgP1Name").value.trim() || "Róbert";
-      config.p2Name = document.getElementById("cfgP2Name").value.trim() || "Alina";
+      config.p1Name = document.getElementById("cfgP1Name").value.trim() || "Maci";
+      config.p2Name = document.getElementById("cfgP2Name").value.trim() || "Cica";
       localStorage.setItem("private_oscar_cfg", JSON.stringify(config));
       closeModal("settingsModal");
       hideBanner();
@@ -403,7 +406,7 @@
       const payload = btoa(JSON.stringify(config));
       const url = `${window.location.origin}${window.location.pathname}#setup=${payload}`;
       navigator.clipboard.writeText(url);
-      alert("Meghívó link a vágólapra másolva! Ha megnyitja Alina, ugyanazt a közös listát és szavazólapot látja.");
+      alert("Meghívó link a vágólapra másolva! Ha megnyitja Cica, ugyanazt a közös listát és szavazólapot látja.");
     }
 
     async function manualRefresh() {
@@ -895,8 +898,8 @@
             ${isNew ? `<span class="absolute top-2 left-2 z-10 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">${m.releaseYear}</span>` : `<span class="absolute top-2 left-2 z-10 bg-black/75 text-gray-300 text-[10px] font-medium px-2 py-0.5 rounded">${m.releaseYear}</span>`}
 
             <div class="absolute top-2 right-2 z-10 flex gap-1">
-              ${hasP1 ? `<span title="${config.p1Name} jelölte" class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">💙</span>` : ""}
-              ${hasP2 ? `<span title="${config.p2Name} jelölte" class="bg-pink-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">🩷</span>` : ""}
+              ${hasP1 ? `<span title="${config.p1Name} jelölte" class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">🐻</span>` : ""}
+              ${hasP2 ? `<span title="${config.p2Name} jelölte" class="bg-pink-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">🐱</span>` : ""}
             </div>
 
             <div class="opacity-0 group-hover:opacity-100 absolute bottom-2 right-2 z-10 flex gap-1 transition">
@@ -946,8 +949,8 @@
                   <div class="px-3 py-2 flex items-center justify-between gap-1 ${isNew ? 'text-red-400 font-medium' : 'text-gray-200'}">
                     <span class="truncate" title="${m.title} (${m.releaseYear})">${m.title}</span>
                     <span class="shrink-0 flex gap-0.5">
-                      ${p1Win ? `<span>💙</span>` : ""}
-                      ${p2Win ? `<span>🩷</span>` : ""}
+                      ${p1Win ? `<span>🐻</span>` : ""}
+                      ${p2Win ? `<span>🐱</span>` : ""}
                     </span>
                   </div>
                 `;
@@ -958,7 +961,7 @@
       }).join("");
     }
 
-    // --- DUAL VOTING (RÓBERT vs ALINA) ---
+    // --- DUAL VOTING (MACI vs CICA) ---
     function setOscarMode(mode) {
       state.oscarMode = mode;
       const btnOverall = document.getElementById("oscarModeOverall");
@@ -974,7 +977,7 @@
       renderOscarGala();
     }
 
-    // role: 'p1' (Róbert) | 'p2' (Alina)
+    // role: 'p1' (Maci) | 'p2' (Cica)
     async function toggleOscarVote(movieId, genre, role) {
       const suffix = state.oscarMode === "overall" ? "Overall" : "NewRelease";
       const field = `${role}${suffix}`;
@@ -1040,12 +1043,12 @@
               </div>
 
               <div class="md:col-span-4 truncate">
-                <span class="text-blue-400 font-semibold">💙 ${config.p1Name}:</span>
+                <span class="text-blue-400 font-semibold">🐻 ${config.p1Name}:</span>
                 ${p1Pick ? `<span class="text-white font-semibold ml-1">${p1Pick.title}</span> <span class="text-gray-500">(${p1Pick.releaseYear})</span>` : `<span class="text-gray-600 italic ml-1">Még nincs jelölve</span>`}
               </div>
 
               <div class="md:col-span-5 truncate">
-                <span class="text-pink-400 font-semibold">🩷 ${config.p2Name}:</span>
+                <span class="text-pink-400 font-semibold">🐱 ${config.p2Name}:</span>
                 ${p2Pick ? `<span class="text-white font-semibold ml-1">${p2Pick.title}</span> <span class="text-gray-500">(${p2Pick.releaseYear})</span>` : `<span class="text-gray-600 italic ml-1">Még nincs jelölve</span>`}
               </div>
             </div>
@@ -1058,7 +1061,7 @@
               <h3 class="font-oscar text-lg font-bold gold-gradient">
                 📊 ${yr}-OS VÁLASZTÁSAITOK (${state.oscarMode === "overall" ? "Összes nézett film" : `${yr}-os premierek`})
               </h3>
-              <span class="text-xs text-gray-400">💙 ${config.p1Name} &nbsp;•&nbsp; 🩷 ${config.p2Name}</span>
+              <span class="text-xs text-gray-400">🐻 ${config.p1Name} &nbsp;•&nbsp; 🐱 ${config.p2Name}</span>
             </div>
             <div class="space-y-1.5">
               ${rows}
@@ -1097,8 +1100,8 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2 text-xs">
-                ${p1Pick ? `<span class="bg-blue-950/70 border border-blue-700/50 text-blue-300 px-2.5 py-1 rounded-lg">💙 ${config.p1Name}: <b>${p1Pick.title}</b></span>` : ""}
-                ${p2Pick ? `<span class="bg-pink-950/70 border border-pink-700/50 text-pink-300 px-2.5 py-1 rounded-lg">🩷 ${config.p2Name}: <b>${p2Pick.title}</b></span>` : ""}
+                ${p1Pick ? `<span class="bg-blue-950/70 border border-blue-700/50 text-blue-300 px-2.5 py-1 rounded-lg">🐻 ${config.p1Name}: <b>${p1Pick.title}</b></span>` : ""}
+                ${p2Pick ? `<span class="bg-pink-950/70 border border-pink-700/50 text-pink-300 px-2.5 py-1 rounded-lg">🐱 ${config.p2Name}: <b>${p2Pick.title}</b></span>` : ""}
               </div>
             </div>
 
@@ -1118,8 +1121,8 @@
                       <div class="relative aspect-[2/3]">
                         <img src="${poster}" class="w-full h-full object-cover">
                         <div class="absolute top-2 right-2 flex gap-1">
-                          ${isP1 ? `<span class="bg-blue-600 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow">💙 ${config.p1Name}</span>` : ""}
-                          ${isP2 ? `<span class="bg-pink-600 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow">🩷 ${config.p2Name}</span>` : ""}
+                          ${isP1 ? `<span class="bg-blue-600 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow">🐻 ${config.p1Name}</span>` : ""}
+                          ${isP2 ? `<span class="bg-pink-600 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow">🐱 ${config.p2Name}</span>` : ""}
                         </div>
                       </div>
 
@@ -1129,15 +1132,15 @@
                           <div class="text-[10px] text-gray-400">${m.releaseYear}</div>
                         </div>
 
-                        <!-- 2 Szavazógomb: Róbert / Alina -->
+                        <!-- 2 Szavazógomb: Maci / Cica -->
                         <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-gray-800/80">
                           <button onclick="toggleOscarVote('${m.id}', '${genre}', 'p1')" title="${config.p1Name} választása"
                             class="py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer flex items-center justify-center gap-1 ${isP1 ? 'bg-blue-600 text-white shadow' : 'bg-gray-900 hover:bg-gray-800 text-gray-400'}">
-                            💙 <span class="truncate">${config.p1Name}</span>
+                            🐻 <span class="truncate">${config.p1Name}</span>
                           </button>
                           <button onclick="toggleOscarVote('${m.id}', '${genre}', 'p2')" title="${config.p2Name} választása"
                             class="py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer flex items-center justify-center gap-1 ${isP2 ? 'bg-pink-600 text-white shadow' : 'bg-gray-900 hover:bg-gray-800 text-gray-400'}">
-                            🩷 <span class="truncate">${config.p2Name}</span>
+                            🐱 <span class="truncate">${config.p2Name}</span>
                           </button>
                         </div>
                       </div>
