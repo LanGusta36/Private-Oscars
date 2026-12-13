@@ -2,16 +2,30 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Privát Oscar" />
   <title>Privát Oscar & Közös Filmlista</title>
+
+  <!-- Valódi fájl alapú ikonok & PWABuilder kompatibilis Manifest -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
+    html, body {
       font-family: 'Inter', sans-serif;
       background-color: #0b0d12;
       color: #f3f4f6;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
     }
     .font-oscar {
       font-family: 'Cinzel', serif;
@@ -22,59 +36,70 @@
       -webkit-text-fill-color: transparent;
     }
     .gold-border {
-      border: 1px solid rgba(212, 175, 55, 0.55);
-      box-shadow: 0 0 20px rgba(212, 175, 55, 0.18);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.22);
     }
     .card-hover {
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .card-hover:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+    @media (hover: hover) {
+      .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+      }
     }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .pt-safe {
+      padding-top: env(safe-area-inset-top);
+    }
+    /* Rejtett görgetősáv mobil vízszintes sávokhoz */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #11141d; }
     ::-webkit-scrollbar-thumb { background: #2a3042; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3e4761; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-24 md:pb-6">
 
   <!-- Top Navbar -->
-  <header class="sticky top-0 z-40 bg-[#0b0d12]/90 backdrop-blur-md border-b border-gray-800">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">🏆</span>
-        <div>
-          <h1 class="font-oscar text-xl md:text-2xl font-bold gold-gradient tracking-wide">PRIVÁT OSCAR</h1>
-          <p class="text-xs text-gray-400">Közös filmes adatbázis & díjátadó</p>
+  <header class="sticky top-0 z-40 bg-[#0b0d12]/95 backdrop-blur-md border-b border-gray-800 pt-safe">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="./icon.svg" alt="Ikon" class="w-9 h-9 rounded-xl border border-amber-500/30 shrink-0" />
+        <div class="truncate">
+          <h1 class="font-oscar text-base sm:text-xl md:text-2xl font-bold gold-gradient tracking-wide truncate">PRIVÁT OSCAR</h1>
+          <p class="hidden sm:block text-xs text-gray-400">Maci & Cica • Közös filmes adatbázis</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="manualRefresh()" title="Frissítés a felhőből" class="bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer">
-          🔄 <span class="hidden sm:inline">Szinkron</span>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="manualRefresh()" title="Frissítés a felhőből" class="bg-gray-800 active:scale-95 hover:bg-gray-700 text-gray-200 text-xs font-medium min-h-[38px] px-2.5 rounded-xl flex items-center gap-1 transition cursor-pointer">
+          🔄 <span class="hidden md:inline">Szinkron</span>
         </button>
 
-        <select id="seasonSelect" onchange="changeSeason()" class="bg-gray-900 border border-gray-700 text-sm rounded-lg px-3 py-1.5 text-amber-400 font-semibold focus:outline-none focus:border-amber-500">
-          <option value="2026">2026-os szezon</option>
-          <option value="2025">2025-ös szezon</option>
-          <option value="2027">2027-es szezon</option>
-          <option value="all">Minden év összesítve</option>
+        <select id="seasonSelect" onchange="changeSeason()" class="bg-gray-900 border border-gray-700 text-xs sm:text-sm rounded-xl min-h-[38px] px-2.5 text-amber-400 font-semibold focus:outline-none focus:border-amber-500">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2027">2027</option>
+          <option value="all">Mind</option>
         </select>
 
-        <button onclick="openModal('addModal')" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-semibold text-sm px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer">
-          <span>+</span> Film hozzáadása
+        <button onclick="openModal('addModal')" class="bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold text-xs sm:text-sm min-h-[38px] px-3 rounded-xl flex items-center gap-1 transition cursor-pointer">
+          <span class="text-base leading-none">+</span> <span class="hidden sm:inline">Film</span>
         </button>
 
-        <button onclick="openModal('settingsModal')" title="Beállítások" class="bg-gray-800 hover:bg-gray-700 text-gray-300 p-2 rounded-lg transition cursor-pointer">
+        <button onclick="openModal('settingsModal')" title="Beállítások" class="bg-gray-800 active:scale-95 hover:bg-gray-700 text-gray-300 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer">
           ⚙️
         </button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="max-w-7xl mx-auto px-4 flex gap-6 text-sm font-medium border-t border-gray-800/60 overflow-x-auto">
+    <!-- Desktop Navigation Tabs -->
+    <nav class="hidden md:flex max-w-7xl mx-auto px-4 gap-6 text-sm font-medium border-t border-gray-800/60">
       <button onclick="switchTab('library')" id="tab-library" class="tab-btn py-3 border-b-2 border-amber-400 text-amber-400 whitespace-nowrap cursor-pointer">
         🎬 Közös Filmlista
       </button>
@@ -90,114 +115,129 @@
     </nav>
   </header>
 
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0d12]/95 backdrop-blur-lg border-t border-gray-800 grid grid-cols-4 pb-safe">
+    <button onclick="switchTab('library')" id="mob-tab-library" class="mob-tab-btn flex flex-col items-center justify-center py-2 text-amber-400 active:scale-95 transition">
+      <span class="text-xl leading-none">🎬</span>
+      <span class="text-[11px] font-semibold mt-1">Filmlista</span>
+    </button>
+    <button onclick="switchTab('columns')" id="mob-tab-columns" class="mob-tab-btn flex flex-col items-center justify-center py-2 text-gray-400 active:scale-95 transition">
+      <span class="text-xl leading-none">📊</span>
+      <span class="text-[11px] font-medium mt-1">Műfajok</span>
+    </button>
+    <button onclick="switchTab('oscars')" id="mob-tab-oscars" class="mob-tab-btn flex flex-col items-center justify-center py-2 text-gray-400 active:scale-95 transition">
+      <span class="text-xl leading-none">🏆</span>
+      <span class="text-[11px] font-medium mt-1">Oscar Gála</span>
+    </button>
+    <button onclick="switchTab('import')" id="mob-tab-import" class="mob-tab-btn flex flex-col items-center justify-center py-2 text-gray-400 active:scale-95 transition">
+      <span class="text-xl leading-none">📥</span>
+      <span class="text-[11px] font-medium mt-1">Import</span>
+    </button>
+  </nav>
+
   <!-- Sync Status Banner -->
-  <div id="statusBanner" class="hidden bg-amber-950/60 border-b border-amber-700/50 text-amber-200 text-xs py-2 px-4 text-center"></div>
+  <div id="statusBanner" class="hidden bg-amber-950/80 border-b border-amber-700/50 text-amber-200 text-xs py-2 px-4 text-center"></div>
 
   <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-3.5 sm:py-6">
 
-    <!-- Top Live Stats -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2.5 mb-6" id="statsBar"></section>
+    <!-- Top Live Stats (Mobilon vízszintesen húzható, gépen 9 oszlopos rács) -->
+    <section class="flex lg:grid lg:grid-cols-9 gap-2 overflow-x-auto no-scrollbar pb-1 mb-4 sm:mb-6" id="statsBar"></section>
 
     <!-- VIEW 1: LIBRARY (POSTER GRID) -->
-    <section id="view-library" class="space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-900/70 p-3.5 rounded-xl border border-gray-800">
-        <div class="flex flex-wrap items-center gap-2" id="genreFilterPills"></div>
+    <section id="view-library" class="space-y-3.5 sm:space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-gray-900/80 p-3 rounded-2xl border border-gray-800">
+        <!-- Műfaj szűrő gombok -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="genreFilterPills"></div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <label class="flex items-center gap-2 text-xs font-medium text-red-400 cursor-pointer bg-red-950/30 border border-red-900/50 px-3 py-1.5 rounded-lg">
-            <input type="checkbox" id="onlyNewReleaseFilter" onchange="renderCurrentView()" class="accent-red-500 rounded">
-            Csak az adott év megjelenései
+        <!-- Kereső + Premier szűrő -->
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <label class="flex items-center gap-1.5 text-xs font-medium text-red-400 cursor-pointer bg-red-950/40 border border-red-900/50 px-3 min-h-[40px] rounded-xl shrink-0">
+            <input type="checkbox" id="onlyNewReleaseFilter" onchange="renderCurrentView()" class="accent-red-500 w-4 h-4 rounded">
+            <span>Premier</span>
           </label>
-          <input type="text" id="localSearchInput" oninput="renderCurrentView()" placeholder="Keresés a listában..." class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
-          <button onclick="openModal('addModal')" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs px-3.5 py-1.5 rounded-lg flex items-center gap-1 transition cursor-pointer">
-            <span>+</span> Új film
-          </button>
+          <input type="text" id="localSearchInput" oninput="renderCurrentView()" placeholder="Keresés a listában..." class="flex-1 sm:w-48 bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[40px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
         </div>
       </div>
 
-      <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
+      <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-4"></div>
     </section>
 
-    <!-- VIEW 2: EXCEL COLUMN VIEW -->
-    <section id="view-columns" class="hidden">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p class="text-xs text-gray-400">A <span class="text-red-400 font-semibold">piros színnel</span> jelölt filmek az adott évben megjelent premierek.</p>
-        <button onclick="openModal('addModal')" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">
-          + Új film hozzáadása
+    <!-- VIEW 2: EXCEL COLUMN VIEW (Mobilon egymás alatti kártyák, gépen 7 oszlopos Excel nézet) -->
+    <section id="view-columns" class="hidden space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs text-gray-400">A <span class="text-red-400 font-semibold">piros</span> címek az adott évi premierek.</p>
+        <button onclick="openModal('addModal')" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs px-3 py-2 rounded-xl cursor-pointer shrink-0">
+          + Új film
         </button>
       </div>
-      <div class="overflow-x-auto pb-4">
-        <div id="excelColumnsGrid" class="grid grid-cols-7 min-w-[1050px] gap-3"></div>
-      </div>
+      <div id="excelColumnsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3"></div>
     </section>
 
     <!-- VIEW 3: PRIVATE OSCAR GALA (MACI vs CICA) -->
-    <section id="view-oscars" class="hidden space-y-6">
+    <section id="view-oscars" class="hidden space-y-4 sm:space-y-6">
 
       <!-- Mode Switcher & Header -->
-      <div class="bg-gradient-to-r from-gray-900 via-[#181510] to-gray-900 border border-amber-500/30 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="bg-gradient-to-r from-gray-900 via-[#181510] to-gray-900 border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-oscar text-2xl font-bold gold-gradient">PRIVÁT OSCAR JELÖLÉSEK</h2>
-          <p class="text-xs text-gray-300 mt-1">Jelöljétek be külön-külön, melyik filmet tartjátok a legjobbnak az egyes műfajokban!</p>
+          <h2 class="font-oscar text-lg sm:text-2xl font-bold gold-gradient">PRIVÁT OSCAR JELÖLÉSEK</h2>
+          <p class="text-xs text-gray-300 mt-1">Jelöljétek be külön-külön, melyik filmet tartjátok a legjobbnak!</p>
         </div>
 
-        <div class="flex bg-gray-950 p-1 rounded-xl border border-gray-800">
-          <button onclick="setOscarMode('overall')" id="oscarModeOverall" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-gray-950 transition cursor-pointer">
-            🌟 Összes adott évi nézett filmből
+        <div class="grid grid-cols-2 sm:flex bg-gray-950 p-1 rounded-xl border border-gray-800 w-full sm:w-auto">
+          <button onclick="setOscarMode('overall')" id="oscarModeOverall" class="px-3 py-2.5 sm:py-2 rounded-lg text-xs font-semibold bg-amber-500 text-gray-950 transition cursor-pointer">
+            🌟 Összes nézett
           </button>
-          <button onclick="setOscarMode('newRelease')" id="oscarModeNew" class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer">
-            🔥 Csak az adott év megjelenéseiből
+          <button onclick="setOscarMode('newRelease')" id="oscarModeNew" class="px-3 py-2.5 sm:py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer">
+            🔥 Éves premier
           </button>
         </div>
       </div>
 
       <!-- Összehasonlító Dicsőségtábla (Maci vs Cica) -->
-      <div id="oscarWinnersSummary" class="bg-gray-900/95 border border-gray-800 rounded-2xl p-5 space-y-4">
-        <!-- Dynamically populated -->
-      </div>
+      <div id="oscarWinnersSummary" class="bg-gray-900/95 border border-gray-800 rounded-2xl p-3.5 sm:p-5 space-y-4"></div>
 
       <!-- Szavazó / Jelölő felület műfajonként -->
-      <div id="oscarCategoriesContainer" class="space-y-8"></div>
+      <div id="oscarCategoriesContainer" class="space-y-5 sm:space-y-8"></div>
     </section>
 
     <!-- VIEW 4: BULK IMPORT & BACKUP -->
-    <section id="view-import" class="hidden max-w-3xl mx-auto space-y-6">
-      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
-        <h3 class="text-lg font-bold text-white">📥 Meglévő Excel lista gyors importálása</h3>
+    <section id="view-import" class="hidden max-w-3xl mx-auto space-y-4 sm:space-y-6">
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <h3 class="text-base sm:text-lg font-bold text-white">📥 Meglévő Excel lista gyors importálása</h3>
         <p class="text-xs text-gray-400 leading-relaxed">
-          Másold ki az Excelből egy adott műfaj filmjeit (soronként egy filmcím). Ha több azonos című film létezik, írd mögé a megjelenési évet zárójelben vagy szóköz után (pl. <code class="text-amber-400">The Running Man 2025</code>), és az app pontosan arra az évre fog szűrni!
+          Másold ki az Excelből egy adott műfaj filmjeit (soronként egy filmcím). Ha több azonos című film létezik, írd mögé a megjelenési évet szóköz után (pl. <code class="text-amber-400">The Running Man 2025</code>).
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-gray-400 mb-1">Melyik műfajba kerüljenek?</label>
-            <select id="importGenreSelect" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></select>
+            <select id="importGenreSelect" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[44px] text-base sm:text-sm text-white"></select>
           </div>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Nézés éve (Szezonhoz igazítva)</label>
-            <input type="number" id="importWatchedYear" value="2026" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+            <input type="number" id="importWatchedYear" value="2026" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[44px] text-base sm:text-sm text-white">
           </div>
         </div>
 
         <div>
           <label class="block text-xs text-gray-400 mb-1">Filmcímek (soronként egy cím)</label>
-          <textarea id="bulkImportText" rows="7" placeholder="The Running Man 2025&#10;Sinners&#10;Predator: Badlands&#10;The Batman" class="w-full bg-gray-950 border border-gray-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
+          <textarea id="bulkImportText" rows="5" placeholder="The Running Man 2025&#10;Sinners&#10;Predator: Badlands&#10;The Batman" class="w-full bg-gray-950 border border-gray-700 rounded-xl p-3 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
         </div>
 
-        <button onclick="runBulkImport()" id="bulkImportBtn" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-semibold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer">
+        <button onclick="runBulkImport()" id="bulkImportBtn" class="w-full sm:w-auto bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold text-sm px-5 min-h-[46px] rounded-xl transition cursor-pointer">
           🚀 Filmek beolvasása és poszterek letöltése
         </button>
 
         <div id="importLog" class="text-xs text-gray-300 space-y-2 max-h-72 overflow-y-auto pt-2"></div>
       </div>
 
-      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 class="text-base font-bold text-white">💾 Biztonsági mentés (JSON)</h3>
-          <p class="text-xs text-gray-400">Bármikor lementheted a teljes adatbázist a gépedre.</p>
+          <p class="text-xs text-gray-400">Bármikor lementheted a teljes adatbázist a telefonodra.</p>
         </div>
-        <button onclick="exportBackup()" class="bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl border border-gray-700 cursor-pointer">
+        <button onclick="exportBackup()" class="w-full sm:w-auto bg-gray-800 active:scale-95 hover:bg-gray-700 text-white text-xs font-semibold px-4 min-h-[42px] rounded-xl border border-gray-700 cursor-pointer">
           Letöltés (.json)
         </button>
       </div>
@@ -205,18 +245,18 @@
 
   </main>
 
-  <!-- ADD / REPLACE MOVIE MODAL -->
-  <div id="addModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-gray-900 border border-gray-700 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+  <!-- ADD / REPLACE MOVIE MODAL (Mobilon alulról felúszó Bottom Sheet) -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden pb-safe">
       <div class="p-4 border-b border-gray-800 flex items-center justify-between">
-        <h3 id="addModalTitle" class="font-bold text-lg text-white">🎬 Új közös film keresése</h3>
-        <button onclick="closeAddModal()" class="text-gray-400 hover:text-white text-xl cursor-pointer">&times;</button>
+        <h3 id="addModalTitle" class="font-bold text-base sm:text-lg text-white">🎬 Új közös film keresése</h3>
+        <button onclick="closeAddModal()" class="text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-gray-800 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
       <div class="p-4 space-y-4 overflow-y-auto">
         <div class="flex gap-2">
-          <input type="text" id="tmdbSearchInput" onkeyup="if(event.key==='Enter') searchTMDB()" placeholder="Cím (pl. Running Man 2025 vagy Sinners)..." class="flex-1 bg-gray-950 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
-          <button onclick="searchTMDB()" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-semibold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
+          <input type="text" id="tmdbSearchInput" onkeyup="if(event.key==='Enter') searchTMDB()" placeholder="Cím (pl. Running Man 2025)..." class="flex-1 bg-gray-950 border border-gray-700 rounded-xl px-3.5 min-h-[46px] text-base sm:text-sm text-white focus:outline-none focus:border-amber-400">
+          <button onclick="searchTMDB()" class="bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold px-4 sm:px-5 min-h-[46px] rounded-xl text-sm cursor-pointer">
             Keresés
           </button>
         </div>
@@ -226,12 +266,12 @@
         </div>
 
         <!-- Selected Movie Genre & Year Confirmation -->
-        <div id="selectedMovieForm" class="hidden bg-gray-950 border border-amber-500/40 rounded-xl p-4 space-y-4">
-          <div class="flex gap-4 items-center">
-            <img id="selPoster" src="" class="w-16 h-24 object-cover rounded-lg bg-gray-800">
-            <div>
-              <h4 id="selTitle" class="font-bold text-base text-white"></h4>
-              <p id="selMeta" class="text-xs text-gray-400 mt-0.5"></p>
+        <div id="selectedMovieForm" class="hidden bg-gray-950 border border-amber-500/40 rounded-2xl p-4 space-y-4">
+          <div class="flex gap-3.5 items-center">
+            <img id="selPoster" src="" class="w-16 h-24 object-cover rounded-xl bg-gray-800 shrink-0">
+            <div class="min-w-0">
+              <h4 id="selTitle" class="font-bold text-base text-white truncate"></h4>
+              <p id="selMeta" class="text-xs text-gray-400 mt-0.5 truncate"></p>
               <span id="selNewBadge" class="hidden inline-block mt-1.5 text-[11px] font-bold bg-red-500/20 text-red-400 border border-red-500/40 px-2 py-0.5 rounded">
                 🔥 PREMIER
               </span>
@@ -241,20 +281,20 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs text-gray-400 mb-1">Mikor néztétek? (Szezon)</label>
-              <input type="number" id="selWatchedYear" value="2026" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white">
+              <input type="number" id="selWatchedYear" value="2026" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-sm text-white">
             </div>
             <div>
               <label class="block text-xs text-gray-400 mb-1">Megjelenés éve</label>
-              <input type="number" id="selReleaseYear" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white">
+              <input type="number" id="selReleaseYear" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-sm text-white">
             </div>
           </div>
 
           <div>
-            <label class="block text-xs text-gray-400 mb-1.5">Műfaj kategória (ahova az Excelben is tennéd):</label>
+            <label class="block text-xs text-gray-400 mb-1.5">Műfaj kategória:</label>
             <div id="selGenreCheckboxes" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <button onclick="confirmAddMovie()" class="w-full bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
+          <button onclick="confirmAddMovie()" class="w-full bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold min-h-[46px] rounded-xl text-sm transition cursor-pointer">
             ✅ Mentés a közös listába
           </button>
         </div>
@@ -262,52 +302,60 @@
     </div>
   </div>
 
-  <!-- SETTINGS MODAL -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-gray-900 border border-gray-700 rounded-2xl max-w-lg w-full p-6 space-y-4">
+  <!-- SETTINGS MODAL (Mobilon alulról felúszó Bottom Sheet) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto pb-safe">
       <div class="flex items-center justify-between border-b border-gray-800 pb-3">
-        <h3 class="font-bold text-lg text-white">⚙️ Adatbázis & Szavazó Nevek</h3>
-        <button onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-white text-xl cursor-pointer">&times;</button>
+        <h3 class="font-bold text-lg text-white">⚙️ Adatbázis & Nevek</h3>
+        <button onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-gray-800 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
       <div class="space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-3 bg-gray-950 p-3 rounded-xl border border-gray-800">
+        <div class="grid grid-cols-2 gap-3 bg-gray-950 p-3 rounded-2xl border border-gray-800">
           <div>
-            <label class="block text-blue-400 font-semibold mb-1">🐻 1. szavazó neve</label>
-            <input type="text" id="cfgP1Name" placeholder="pl. Maci" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-white">
+            <label class="block text-blue-400 font-semibold mb-1">🐻 1. szavazó</label>
+            <input type="text" id="cfgP1Name" placeholder="Maci" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white">
           </div>
           <div>
-            <label class="block text-pink-400 font-semibold mb-1">🐱 2. szavazó neve</label>
-            <input type="text" id="cfgP2Name" placeholder="pl. Cica" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-white">
+            <label class="block text-pink-400 font-semibold mb-1">🐱 2. szavazó</label>
+            <input type="text" id="cfgP2Name" placeholder="Cica" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white">
           </div>
         </div>
 
         <div>
           <label class="block text-gray-300 font-medium mb-1">TMDB API Key (v3 auth)</label>
-          <input type="password" id="cfgTmdbKey" placeholder="pl. a1b2c3d4e5..." class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-white">
+          <input type="password" id="cfgTmdbKey" placeholder="pl. a1b2c3d4e5..." class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white">
         </div>
         <div>
           <label class="block text-gray-300 font-medium mb-1">JSONBin.io Bin ID (Közös felhő lista)</label>
-          <input type="text" id="cfgBinId" placeholder="pl. 675c8a1e..." class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-white">
+          <input type="text" id="cfgBinId" placeholder="pl. 675c8a1e..." class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white">
         </div>
         <div>
           <label class="block text-gray-300 font-medium mb-1">JSONBin.io X-Master-Key</label>
-          <input type="password" id="cfgBinKey" placeholder="pl. $2a$10$..." class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-white">
+          <input type="password" id="cfgBinKey" placeholder="pl. $2a$10$..." class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white">
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-2 pt-2">
-        <button onclick="saveSettings()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold py-2.5 rounded-xl text-xs cursor-pointer">
+      <div class="flex flex-col sm:flex-row gap-2 pt-2">
+        <button onclick="saveSettings()" class="flex-1 bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold min-h-[44px] rounded-xl text-xs cursor-pointer">
           Mentés és szinkronizálás
         </button>
-        <button onclick="copyShareLink()" class="bg-gray-800 hover:bg-gray-700 text-amber-400 border border-amber-500/30 font-semibold px-4 py-2.5 rounded-xl text-xs cursor-pointer">
-          🔗 Meghívó link másolása Cicának
+        <button onclick="copyShareLink()" class="bg-gray-800 active:scale-95 hover:bg-gray-700 text-amber-400 border border-amber-500/30 font-semibold px-4 min-h-[44px] rounded-xl text-xs cursor-pointer">
+          🔗 Meghívó link Cicának
         </button>
       </div>
     </div>
   </div>
 
   <script>
+    // --- SERVICE WORKER REGISZTRÁCIÓ ---
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // --- APP LOGIKA ---
     const GENRES = [
       "Akció",
       "Animációs film",
@@ -346,14 +394,13 @@
       p2Name: "Cica"
     };
 
-    // --- INIT & CONFIG ---
     window.addEventListener("DOMContentLoaded", async () => {
       loadConfigFromUrlOrStorage();
       populateStaticSelects();
       syncSeasonInputs();
 
       if (!config.tmdbKey) {
-        showBanner("⚠️ Kérlek add meg a TMDB API kulcsodat a Beállítások (⚙️) menüben a kereséshez!");
+        showBanner("⚠️ Add meg a TMDB API kulcsodat a Beállítások (⚙️) menüben!");
       }
 
       await loadMovies();
@@ -366,7 +413,7 @@
           const decoded = JSON.parse(atob(window.location.hash.replace("#setup=", "")));
           localStorage.setItem("private_oscar_cfg", JSON.stringify(decoded));
           history.replaceState(null, "", window.location.pathname);
-          showBanner("✅ Meghívó link beolvasva! A közös adatbázis összekapcsolva.");
+          showBanner("✅ Meghívó link beolvasva! Közös adatbázis összekapcsolva.");
         } catch (e) {
           console.error("Hibás meghívó link", e);
         }
@@ -376,12 +423,9 @@
       if (saved) {
         config = { ...config, ...JSON.parse(saved) };
       }
-      if (!config.p1Name || config.p1Name === "Róbert") {
-        config.p1Name = "Maci";
-      }
-      if (!config.p2Name || config.p2Name === "Barátnőm" || config.p2Name === "Alina") {
-        config.p2Name = "Cica";
-      }
+      if (!config.p1Name || config.p1Name === "Róbert") config.p1Name = "Maci";
+      if (!config.p2Name || config.p2Name === "Barátnőm" || config.p2Name === "Alina") config.p2Name = "Cica";
+
       document.getElementById("cfgTmdbKey").value = config.tmdbKey || "";
       document.getElementById("cfgBinId").value = config.binId || "";
       document.getElementById("cfgBinKey").value = config.binKey || "";
@@ -406,18 +450,17 @@
       const payload = btoa(JSON.stringify(config));
       const url = `${window.location.origin}${window.location.pathname}#setup=${payload}`;
       navigator.clipboard.writeText(url);
-      alert("Meghívó link a vágólapra másolva! Ha megnyitja Cica, ugyanazt a közös listát és szavazólapot látja.");
+      alert("Meghívó link a vágólapra másolva! Küldd el Cicának, és ha megnyitja, azonnal szinkronizál.");
     }
 
     async function manualRefresh() {
-      showBanner("🔄 Szinkronizálás a felhővel...");
+      showBanner("🔄 Szinkronizálás...");
       await loadMovies();
       renderAll();
-      showBanner("✅ Naprakész a közös lista!");
-      setTimeout(hideBanner, 2500);
+      showBanner("✅ Naprakész a lista!");
+      setTimeout(hideBanner, 2000);
     }
 
-    // --- INTELLIGENS TMDB KERESŐ ---
     function parseTitleAndYear(rawInput) {
       const trimmed = rawInput.trim();
       const match = trimmed.match(/^(.*?)\s*[\(\[]?((?:19|20)\d{2})[\)\]]?$/);
@@ -466,7 +509,6 @@
       return results;
     }
 
-    // --- CLOUD & LOCAL STORAGE ---
     async function loadMovies() {
       const localCache = localStorage.getItem("private_oscar_movies");
       if (localCache) {
@@ -484,7 +526,7 @@
             localStorage.setItem("private_oscar_movies", JSON.stringify(state.movies));
           }
         } catch (err) {
-          showBanner("⚠️ Nem sikerült elérni a felhő adatbázist, helyi mentés betöltve.");
+          showBanner("⚠️ Offline mód: helyi mentés betöltve.");
         }
       }
     }
@@ -504,12 +546,11 @@
             body: JSON.stringify({ movies: state.movies })
           });
         } catch (err) {
-          showBanner("⚠️ Hiba a felhőbe mentéskor! Ellenőrizd a JSONBin kulcsokat.");
+          showBanner("⚠️ Hiba a felhőbe mentéskor!");
         }
       }
     }
 
-    // --- TMDB SEARCH & ADD / REPLACE ---
     function openReplaceModal(movieId, searchQuery) {
       state.replacingMovieId = movieId;
       document.getElementById("addModalTitle").textContent = "🔄 Film javítása / cseréje";
@@ -563,14 +604,14 @@
               overview: m.overview || "",
               genres: mappedGenres
             }).replace(/'/g, "&apos;")})'
-            class="flex items-center gap-3 p-2.5 rounded-xl bg-gray-950 hover:bg-gray-800 border border-gray-800 cursor-pointer transition">
-              <img src="${poster}" class="w-11 h-16 object-cover rounded-md">
+            class="flex items-center gap-3 p-2.5 rounded-xl bg-gray-950 active:bg-gray-800 hover:bg-gray-800 border border-gray-800 cursor-pointer transition">
+              <img src="${poster}" class="w-11 h-16 object-cover rounded-lg shrink-0">
               <div class="flex-1 min-w-0">
                 <div class="font-semibold text-sm text-white truncate">${m.title}</div>
-                <div class="text-xs text-gray-400">${m.original_title} • <span class="${parseInt(year) === activeSeasonYear ? 'text-red-400 font-bold' : 'text-amber-400 font-semibold'}">${year}</span></div>
+                <div class="text-xs text-gray-400 truncate">${m.original_title} • <span class="${parseInt(year) === activeSeasonYear ? 'text-red-400 font-bold' : 'text-amber-400 font-semibold'}">${year}</span></div>
                 <div class="text-[11px] text-gray-400 mt-0.5">${mappedGenres.join(", ")}</div>
               </div>
-              <span class="text-xs bg-gray-800 px-2.5 py-1 rounded-lg text-gray-300">Kiválaszt</span>
+              <span class="text-xs bg-gray-800 px-3 py-1.5 rounded-lg text-gray-200 shrink-0">Választ</span>
             </div>
           `;
         }).join("");
@@ -605,8 +646,8 @@
       boxContainer.innerHTML = GENRES.map(g => {
         const checked = preselectedGenres.includes(g) ? "checked" : "";
         return `
-          <label class="flex items-center gap-1.5 bg-gray-900 border border-gray-700 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer hover:border-amber-400">
-            <input type="checkbox" value="${g}" ${checked} class="sel-genre-cb accent-amber-500">
+          <label class="flex items-center gap-2 bg-gray-900 border border-gray-700 px-3 py-2 rounded-xl text-xs cursor-pointer hover:border-amber-400">
+            <input type="checkbox" value="${g}" ${checked} class="sel-genre-cb accent-amber-500 w-4 h-4">
             ${g}
           </label>
         `;
@@ -675,7 +716,6 @@
       await saveMovies();
     }
 
-    // --- BULK IMPORT FROM EXCEL ---
     async function runBulkImport() {
       if (!config.tmdbKey) {
         alert("Először add meg a TMDB API kulcsot a Beállításokban!");
@@ -714,9 +754,9 @@
               existing.genres.push(targetGenre);
             }
             log.innerHTML += `
-              <div class="flex items-center justify-between bg-gray-950 px-3 py-2 rounded-lg border border-gray-800">
-                <span class="text-blue-400">🔄 Frissítve: <b>${existing.title}</b> (${existing.releaseYear})</span>
-                <button onclick="openReplaceModal('${existing.id}', '${rawLine.replace(/'/g, "\\'")}')" class="text-[11px] bg-gray-800 hover:bg-gray-700 text-amber-400 px-2 py-1 rounded cursor-pointer">✏️ Csere</button>
+              <div class="flex items-center justify-between gap-2 bg-gray-950 px-3 py-2 rounded-xl border border-gray-800">
+                <span class="text-blue-400 truncate">🔄 <b>${existing.title}</b> (${existing.releaseYear})</span>
+                <button onclick="openReplaceModal('${existing.id}', '${rawLine.replace(/'/g, "\\'")}')" class="text-[11px] bg-gray-800 text-amber-400 px-2.5 py-1 rounded-lg shrink-0 cursor-pointer">✏️ Csere</button>
               </div>`;
           } else {
             const newId = "mov_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
@@ -737,9 +777,9 @@
               p2NewRelease: []
             });
             log.innerHTML += `
-              <div class="flex items-center justify-between bg-gray-950 px-3 py-2 rounded-lg border border-gray-800">
-                <span class="text-emerald-400">✅ Hozzáadva: <b>${hit ? hit.title : cleanTitle}</b> (${releaseYear})</span>
-                <button onclick="openReplaceModal('${newId}', '${rawLine.replace(/'/g, "\\'")}')" class="text-[11px] bg-gray-800 hover:bg-gray-700 text-amber-400 px-2 py-1 rounded cursor-pointer">✏️ Nem ez a film?</button>
+              <div class="flex items-center justify-between gap-2 bg-gray-950 px-3 py-2 rounded-xl border border-gray-800">
+                <span class="text-emerald-400 truncate">✅ <b>${hit ? hit.title : cleanTitle}</b> (${releaseYear})</span>
+                <button onclick="openReplaceModal('${newId}', '${rawLine.replace(/'/g, "\\'")}')" class="text-[11px] bg-gray-800 text-amber-400 px-2.5 py-1 rounded-lg shrink-0 cursor-pointer">✏️ Csere</button>
               </div>`;
           }
         } catch (e) {
@@ -763,7 +803,6 @@
       a.remove();
     }
 
-    // --- SEASON & FILTERING & RENDERING ---
     function getActiveSeasonYear() {
       const season = document.getElementById("seasonSelect").value;
       return season === "all" ? 2026 : parseInt(season, 10);
@@ -804,13 +843,13 @@
       const newReleasesCount = list.filter(m => m.releaseYear === targetYear).length;
 
       let html = `
-        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
-          <div class="text-[11px] text-gray-400">Összes megnézett</div>
-          <div class="text-xl font-bold text-white mt-0.5">${totalCount} db</div>
+        <div class="min-w-[96px] lg:min-w-0 bg-gray-900 border border-gray-800 rounded-xl p-2.5 sm:p-3 shrink-0">
+          <div class="text-[10px] sm:text-[11px] text-gray-400">Összes nézett</div>
+          <div class="text-base sm:text-xl font-bold text-white mt-0.5">${totalCount} db</div>
         </div>
-        <div class="bg-red-950/30 border border-red-900/50 rounded-xl p-3">
-          <div class="text-[11px] text-red-300">${targetYear}-os premier</div>
-          <div class="text-xl font-bold text-red-400 mt-0.5">${newReleasesCount} db</div>
+        <div class="min-w-[96px] lg:min-w-0 bg-red-950/30 border border-red-900/50 rounded-xl p-2.5 sm:p-3 shrink-0">
+          <div class="text-[10px] sm:text-[11px] text-red-300">${targetYear} premier</div>
+          <div class="text-base sm:text-xl font-bold text-red-400 mt-0.5">${newReleasesCount} db</div>
         </div>
       `;
 
@@ -818,11 +857,11 @@
         const gAll = list.filter(m => m.genres.includes(g)).length;
         const gNew = list.filter(m => m.genres.includes(g) && m.releaseYear === targetYear).length;
         html += `
-          <div onclick="quickFilterGenre('${g}')" class="bg-gray-900/80 hover:bg-gray-800 border border-gray-800 rounded-xl p-3 cursor-pointer transition">
-            <div class="text-[11px] text-gray-400 truncate">${g}</div>
-            <div class="flex items-baseline gap-1.5 mt-0.5">
-              <span class="text-lg font-bold text-gray-100">${gAll}</span>
-              <span class="text-xs font-semibold text-red-400">(${gNew})</span>
+          <div onclick="quickFilterGenre('${g}')" class="min-w-[96px] lg:min-w-0 bg-gray-900/80 active:bg-gray-800 hover:bg-gray-800 border border-gray-800 rounded-xl p-2.5 sm:p-3 cursor-pointer transition shrink-0">
+            <div class="text-[10px] sm:text-[11px] text-gray-400 truncate">${g}</div>
+            <div class="flex items-baseline gap-1 mt-0.5">
+              <span class="text-sm sm:text-lg font-bold text-gray-100">${gAll}</span>
+              <span class="text-[11px] sm:text-xs font-semibold text-red-400">(${gNew})</span>
             </div>
           </div>
         `;
@@ -843,8 +882,8 @@
         const active = state.selectedGenreFilter === g;
         return `
           <button onclick="state.selectedGenreFilter='${g}'; renderAll();"
-            class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
-              active ? "bg-amber-500 text-gray-950 font-bold" : "bg-gray-800 text-gray-300 hover:bg-gray-700"
+            class="px-3.5 min-h-[38px] rounded-xl text-xs font-medium transition whitespace-nowrap cursor-pointer shrink-0 ${
+              active ? "bg-amber-500 text-gray-950 font-bold" : "bg-gray-800 text-gray-300 active:bg-gray-700 hover:bg-gray-700"
             }">
             ${g}
           </button>
@@ -877,12 +916,12 @@
       const grid = document.getElementById("movieGrid");
 
       const addCardHtml = `
-        <div onclick="openModal('addModal')" class="bg-gray-900/40 hover:bg-gray-900 border-2 border-dashed border-gray-700 hover:border-amber-400 rounded-xl flex flex-col items-center justify-center p-4 min-h-[260px] cursor-pointer transition group text-center">
-          <div class="w-12 h-12 rounded-full bg-amber-500/15 group-hover:bg-amber-500 text-amber-400 group-hover:text-gray-950 flex items-center justify-center text-2xl font-bold transition mb-3">
+        <div onclick="openModal('addModal')" class="bg-gray-900/40 active:bg-gray-900 hover:bg-gray-900 border-2 border-dashed border-gray-700 hover:border-amber-400 rounded-2xl flex flex-col items-center justify-center p-4 min-h-[240px] cursor-pointer transition group text-center">
+          <div class="w-12 h-12 rounded-full bg-amber-500/15 group-hover:bg-amber-500 text-amber-400 group-hover:text-gray-950 flex items-center justify-center text-2xl font-bold transition mb-2.5">
             +
           </div>
-          <div class="font-bold text-sm text-gray-200 group-hover:text-amber-300">Új film hozzáadása</div>
-          <div class="text-[11px] text-gray-500 mt-1">Keresés cím alapján a ${targetYear}-os szezonba</div>
+          <div class="font-bold text-xs sm:text-sm text-gray-200 group-hover:text-amber-300">Új film hozzáadása</div>
+          <div class="text-[11px] text-gray-500 mt-1">${targetYear}-os szezonba</div>
         </div>
       `;
 
@@ -894,31 +933,34 @@
         const poster = m.posterPath ? `https://image.tmdb.org/t/p/w342${m.posterPath}` : "https://via.placeholder.com/342x513?text=Nincs+Poszter";
 
         return `
-          <div class="bg-gray-900 rounded-xl overflow-hidden border ${isNominated ? 'gold-border' : 'border-gray-800'} card-hover flex flex-col relative group">
-            ${isNew ? `<span class="absolute top-2 left-2 z-10 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">${m.releaseYear}</span>` : `<span class="absolute top-2 left-2 z-10 bg-black/75 text-gray-300 text-[10px] font-medium px-2 py-0.5 rounded">${m.releaseYear}</span>`}
+          <div class="bg-gray-900 rounded-2xl overflow-hidden border ${isNominated ? 'gold-border' : 'border-gray-800'} card-hover flex flex-col relative group">
+            ${isNew ? `<span class="absolute top-2 left-2 z-10 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">${m.releaseYear}</span>` : `<span class="absolute top-2 left-2 z-10 bg-black/80 text-gray-200 text-[10px] font-medium px-2 py-0.5 rounded-md">${m.releaseYear}</span>`}
 
             <div class="absolute top-2 right-2 z-10 flex gap-1">
-              ${hasP1 ? `<span title="${config.p1Name} jelölte" class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">🐻</span>` : ""}
-              ${hasP2 ? `<span title="${config.p2Name} jelölte" class="bg-pink-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">🐱</span>` : ""}
+              ${hasP1 ? `<span title="${config.p1Name} jelölte" class="bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md shadow">🐻</span>` : ""}
+              ${hasP2 ? `<span title="${config.p2Name} jelölte" class="bg-pink-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md shadow">🐱</span>` : ""}
             </div>
 
-            <div class="opacity-0 group-hover:opacity-100 absolute bottom-2 right-2 z-10 flex gap-1 transition">
-              <button onclick="openReplaceModal('${m.id}', '${m.title.replace(/'/g, "\\'")}')" title="Film cseréje / javítása" class="bg-gray-900/95 hover:bg-amber-500 hover:text-gray-950 text-amber-300 text-xs px-2 py-1 rounded border border-gray-700 cursor-pointer">
-                ✏️
-              </button>
-              <button onclick="deleteMovie('${m.id}')" title="Törlés" class="bg-red-950/95 hover:bg-red-700 text-red-200 text-xs px-2 py-1 rounded border border-red-900 cursor-pointer">
-                🗑️
-              </button>
-            </div>
-
-            <div class="aspect-[2/3] bg-gray-800 overflow-hidden">
+            <div class="aspect-[2/3] bg-gray-800 overflow-hidden relative">
               <img src="${poster}" alt="${m.title}" loading="lazy" class="w-full h-full object-cover">
             </div>
 
-            <div class="p-3 flex-1 flex flex-col justify-between">
-              <h4 class="font-semibold text-xs text-white line-clamp-2 ${isNew ? 'text-red-300' : ''}">${m.title}</h4>
-              <div class="flex flex-wrap gap-1 mt-2">
-                ${m.genres.map(g => `<span class="text-[10px] bg-gray-800 text-gray-400 px-1.5 py-0.5 rounded">${g}</span>`).join("")}
+            <div class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <h4 class="font-semibold text-xs text-white line-clamp-2 ${isNew ? 'text-red-300' : ''}">${m.title}</h4>
+                <div class="flex flex-wrap gap-1 mt-1.5">
+                  ${m.genres.map(g => `<span class="text-[10px] bg-gray-800 text-gray-400 px-1.5 py-0.5 rounded">${g}</span>`).join("")}
+                </div>
+              </div>
+
+              <!-- Mobilon is kényelmesen nyomható szerkesztés / törlés sáv -->
+              <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-gray-800/70">
+                <button onclick="openReplaceModal('${m.id}', '${m.title.replace(/'/g, "\\'")}')" title="Film cseréje" class="bg-gray-800 active:bg-amber-500 hover:bg-amber-500 hover:text-gray-950 text-amber-300 text-xs px-2.5 py-1 rounded-lg cursor-pointer transition">
+                  ✏️
+                </button>
+                <button onclick="deleteMovie('${m.id}')" title="Törlés" class="bg-red-950/70 active:bg-red-700 hover:bg-red-700 text-red-200 text-xs px-2.5 py-1 rounded-lg cursor-pointer transition">
+                  🗑️
+                </button>
               </div>
             </div>
           </div>
@@ -935,20 +977,20 @@
       document.getElementById("excelColumnsGrid").innerHTML = GENRES.map(genre => {
         const colMovies = list.filter(m => m.genres.includes(genre));
         return `
-          <div class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden flex flex-col">
-            <div class="bg-emerald-950/70 border-b border-emerald-800/60 px-3 py-2.5 flex items-center justify-between">
+          <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden flex flex-col">
+            <div class="bg-emerald-950/70 border-b border-emerald-800/60 px-3.5 py-2.5 flex items-center justify-between">
               <span class="font-bold text-xs text-emerald-300">${genre}</span>
-              <span class="text-[11px] bg-emerald-900/80 text-emerald-200 px-1.5 py-0.5 rounded">${colMovies.length}</span>
+              <span class="text-[11px] bg-emerald-900/80 text-emerald-200 px-2 py-0.5 rounded-full font-semibold">${colMovies.length}</span>
             </div>
             <div class="divide-y divide-gray-800/60 text-xs">
-              ${colMovies.length === 0 ? `<div class="p-3 text-gray-600 italic">Üres</div>` : colMovies.map(m => {
+              ${colMovies.length === 0 ? `<div class="p-3.5 text-gray-600 italic">Üres</div>` : colMovies.map(m => {
                 const isNew = m.releaseYear === targetYear;
                 const p1Win = (m.p1Overall || []).includes(genre) || (m.p1NewRelease || []).includes(genre);
                 const p2Win = (m.p2Overall || []).includes(genre) || (m.p2NewRelease || []).includes(genre);
                 return `
-                  <div class="px-3 py-2 flex items-center justify-between gap-1 ${isNew ? 'text-red-400 font-medium' : 'text-gray-200'}">
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 ${isNew ? 'text-red-400 font-medium' : 'text-gray-200'}">
                     <span class="truncate" title="${m.title} (${m.releaseYear})">${m.title}</span>
-                    <span class="shrink-0 flex gap-0.5">
+                    <span class="shrink-0 flex gap-1">
                       ${p1Win ? `<span>🐻</span>` : ""}
                       ${p2Win ? `<span>🐱</span>` : ""}
                     </span>
@@ -961,23 +1003,21 @@
       }).join("");
     }
 
-    // --- DUAL VOTING (MACI vs CICA) ---
     function setOscarMode(mode) {
       state.oscarMode = mode;
       const btnOverall = document.getElementById("oscarModeOverall");
       const btnNew = document.getElementById("oscarModeNew");
 
       if (mode === "overall") {
-        btnOverall.className = "px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-gray-950 transition cursor-pointer";
-        btnNew.className = "px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer";
+        btnOverall.className = "px-3 py-2.5 sm:py-2 rounded-lg text-xs font-semibold bg-amber-500 text-gray-950 transition cursor-pointer";
+        btnNew.className = "px-3 py-2.5 sm:py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer";
       } else {
-        btnNew.className = "px-4 py-2 rounded-lg text-xs font-semibold bg-red-500 text-white transition cursor-pointer";
-        btnOverall.className = "px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer";
+        btnNew.className = "px-3 py-2.5 sm:py-2 rounded-lg text-xs font-semibold bg-red-500 text-white transition cursor-pointer";
+        btnOverall.className = "px-3 py-2.5 sm:py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer";
       }
       renderOscarGala();
     }
 
-    // role: 'p1' (Maci) | 'p2' (Cica)
     async function toggleOscarVote(movieId, genre, role) {
       const suffix = state.oscarMode === "overall" ? "Overall" : "NewRelease";
       const field = `${role}${suffix}`;
@@ -985,7 +1025,6 @@
       const season = document.getElementById("seasonSelect").value;
       const targetYear = getActiveSeasonYear();
 
-      // Egy műfajban adott személy egyszerre 1 filmet jelöl meg az adott szezonban
       state.movies.forEach(m => {
         if (season === "all" || m.watchedYear === targetYear) {
           if (!m[field]) m[field] = [];
@@ -1034,22 +1073,22 @@
           const isMatch = bothPicked && p1Pick.id === p2Pick.id;
 
           return `
-            <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-2 py-2.5 px-3.5 rounded-xl border ${
-              isMatch ? 'bg-emerald-950/25 border-emerald-700/50' : 'bg-gray-950/70 border-gray-800/80'
+            <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-1.5 md:gap-2 py-2.5 px-3 rounded-xl border ${
+              isMatch ? 'bg-emerald-950/30 border-emerald-700/50' : 'bg-gray-950/70 border-gray-800/80'
             } text-xs">
-              <div class="md:col-span-3 font-bold text-gray-200 flex items-center gap-2">
+              <div class="md:col-span-3 font-bold text-gray-200 flex items-center justify-between md:justify-start gap-2">
                 <span>${g}</span>
                 ${isMatch ? `<span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded font-semibold">✨ EGYEZÉS</span>` : ""}
               </div>
 
               <div class="md:col-span-4 truncate">
                 <span class="text-blue-400 font-semibold">🐻 ${config.p1Name}:</span>
-                ${p1Pick ? `<span class="text-white font-semibold ml-1">${p1Pick.title}</span> <span class="text-gray-500">(${p1Pick.releaseYear})</span>` : `<span class="text-gray-600 italic ml-1">Még nincs jelölve</span>`}
+                ${p1Pick ? `<span class="text-white font-semibold ml-1">${p1Pick.title}</span> <span class="text-gray-500">(${p1Pick.releaseYear})</span>` : `<span class="text-gray-600 italic ml-1">Nincs jelölve</span>`}
               </div>
 
               <div class="md:col-span-5 truncate">
                 <span class="text-pink-400 font-semibold">🐱 ${config.p2Name}:</span>
-                ${p2Pick ? `<span class="text-white font-semibold ml-1">${p2Pick.title}</span> <span class="text-gray-500">(${p2Pick.releaseYear})</span>` : `<span class="text-gray-600 italic ml-1">Még nincs jelölve</span>`}
+                ${p2Pick ? `<span class="text-white font-semibold ml-1">${p2Pick.title}</span> <span class="text-gray-500">(${p2Pick.releaseYear})</span>` : `<span class="text-gray-600 italic ml-1">Nincs jelölve</span>`}
               </div>
             </div>
           `;
@@ -1058,10 +1097,10 @@
         return `
           <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-2">
-              <h3 class="font-oscar text-lg font-bold gold-gradient">
-                📊 ${yr}-OS VÁLASZTÁSAITOK (${state.oscarMode === "overall" ? "Összes nézett film" : `${yr}-os premierek`})
+              <h3 class="font-oscar text-base sm:text-lg font-bold gold-gradient">
+                📊 ${yr}-OS VÁLASZTÁSAITOK (${state.oscarMode === "overall" ? "Összes film" : `${yr}-os premierek`})
               </h3>
-              <span class="text-xs text-gray-400">🐻 ${config.p1Name} &nbsp;•&nbsp; 🐱 ${config.p2Name}</span>
+              <span class="text-xs text-gray-400">🐻 ${config.p1Name} • 🐱 ${config.p2Name}</span>
             </div>
             <div class="space-y-1.5">
               ${rows}
@@ -1090,39 +1129,39 @@
         const p2Pick = nominees.find(m => (m[p2Field] || []).includes(genre));
 
         return `
-          <div class="bg-gray-900/80 border border-gray-800 rounded-2xl p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-gray-800">
+          <div class="bg-gray-900/85 border border-gray-800 rounded-2xl p-3.5 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5 pb-3 border-b border-gray-800">
               <div>
-                <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">
+                <span class="text-[10px] uppercase tracking-wider text-amber-400 font-semibold">
                   ${state.oscarMode === "overall" ? "Legjobb film kategória" : `${targetYear}-os újdonság kategória`}
                 </span>
-                <h3 class="font-oscar text-xl font-bold text-white">Legjobb ${genre}</h3>
+                <h3 class="font-oscar text-lg sm:text-xl font-bold text-white">Legjobb ${genre}</h3>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
                 ${p1Pick ? `<span class="bg-blue-950/70 border border-blue-700/50 text-blue-300 px-2.5 py-1 rounded-lg">🐻 ${config.p1Name}: <b>${p1Pick.title}</b></span>` : ""}
                 ${p2Pick ? `<span class="bg-pink-950/70 border border-pink-700/50 text-pink-300 px-2.5 py-1 rounded-lg">🐱 ${config.p2Name}: <b>${p2Pick.title}</b></span>` : ""}
               </div>
             </div>
 
             ${nominees.length === 0 ? `<p class="text-xs text-gray-500">Ebben a kategóriában még nincs jelölt.</p>` : `
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3.5">
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
                 ${nominees.map(m => {
                   const isP1 = (m[p1Field] || []).includes(genre);
                   const isP2 = (m[p2Field] || []).includes(genre);
                   const poster = m.posterPath ? `https://image.tmdb.org/t/p/w342${m.posterPath}` : "https://via.placeholder.com/342x513?text=Nincs+Poszter";
 
                   return `
-                    <div class="rounded-xl overflow-hidden bg-gray-950 border-2 flex flex-col justify-between transition ${
+                    <div class="rounded-2xl overflow-hidden bg-gray-950 border-2 flex flex-col justify-between transition ${
                       (isP1 && isP2) ? 'border-emerald-400 ring-2 ring-emerald-400/30' :
                       isP1 ? 'border-blue-500/80' :
                       isP2 ? 'border-pink-500/80' : 'border-gray-800/80'
                     }">
                       <div class="relative aspect-[2/3]">
                         <img src="${poster}" class="w-full h-full object-cover">
-                        <div class="absolute top-2 right-2 flex gap-1">
-                          ${isP1 ? `<span class="bg-blue-600 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow">🐻 ${config.p1Name}</span>` : ""}
-                          ${isP2 ? `<span class="bg-pink-600 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow">🐱 ${config.p2Name}</span>` : ""}
+                        <div class="absolute top-2 right-2 flex flex-col gap-1 items-end">
+                          ${isP1 ? `<span class="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">🐻 ${config.p1Name}</span>` : ""}
+                          ${isP2 ? `<span class="bg-pink-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">🐱 ${config.p2Name}</span>` : ""}
                         </div>
                       </div>
 
@@ -1132,14 +1171,14 @@
                           <div class="text-[10px] text-gray-400">${m.releaseYear}</div>
                         </div>
 
-                        <!-- 2 Szavazógomb: Maci / Cica -->
+                        <!-- Érintésbarát szavazógombok: Maci / Cica -->
                         <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-gray-800/80">
                           <button onclick="toggleOscarVote('${m.id}', '${genre}', 'p1')" title="${config.p1Name} választása"
-                            class="py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer flex items-center justify-center gap-1 ${isP1 ? 'bg-blue-600 text-white shadow' : 'bg-gray-900 hover:bg-gray-800 text-gray-400'}">
+                            class="min-h-[38px] rounded-xl text-[11px] font-bold transition active:scale-95 cursor-pointer flex items-center justify-center gap-1 ${isP1 ? 'bg-blue-600 text-white shadow' : 'bg-gray-900 hover:bg-gray-800 text-gray-300'}">
                             🐻 <span class="truncate">${config.p1Name}</span>
                           </button>
                           <button onclick="toggleOscarVote('${m.id}', '${genre}', 'p2')" title="${config.p2Name} választása"
-                            class="py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer flex items-center justify-center gap-1 ${isP2 ? 'bg-pink-600 text-white shadow' : 'bg-gray-900 hover:bg-gray-800 text-gray-400'}">
+                            class="min-h-[38px] rounded-xl text-[11px] font-bold transition active:scale-95 cursor-pointer flex items-center justify-center gap-1 ${isP2 ? 'bg-pink-600 text-white shadow' : 'bg-gray-900 hover:bg-gray-800 text-gray-300'}">
                             🐱 <span class="truncate">${config.p2Name}</span>
                           </button>
                         </div>
@@ -1154,7 +1193,6 @@
       }).join("");
     }
 
-    // --- UI HELPERS ---
     function populateStaticSelects() {
       document.getElementById("importGenreSelect").innerHTML = GENRES.map(g => `<option value="${g}">${g}</option>`).join("");
     }
@@ -1167,16 +1205,36 @@
     function switchTab(tabName) {
       ["library", "columns", "oscars", "import"].forEach(t => {
         document.getElementById(`view-${t}`).classList.add("hidden");
+
         const btn = document.getElementById(`tab-${t}`);
-        btn.classList.remove("border-amber-400", "text-amber-400");
-        btn.classList.add("border-transparent", "text-gray-400");
+        if (btn) {
+          btn.classList.remove("border-amber-400", "text-amber-400");
+          btn.classList.add("border-transparent", "text-gray-400");
+        }
+
+        const mBtn = document.getElementById(`mob-tab-${t}`);
+        if (mBtn) {
+          mBtn.classList.remove("text-amber-400");
+          mBtn.classList.add("text-gray-400");
+        }
       });
 
       document.getElementById(`view-${tabName}`).classList.remove("hidden");
+
       const activeBtn = document.getElementById(`tab-${tabName}`);
-      activeBtn.classList.remove("border-transparent", "text-gray-400");
-      activeBtn.classList.add("border-amber-400", "text-amber-400");
+      if (activeBtn) {
+        activeBtn.classList.remove("border-transparent", "text-gray-400");
+        activeBtn.classList.add("border-amber-400", "text-amber-400");
+      }
+
+      const activeMobBtn = document.getElementById(`mob-tab-${tabName}`);
+      if (activeMobBtn) {
+        activeMobBtn.classList.remove("text-gray-400");
+        activeMobBtn.classList.add("text-amber-400");
+      }
+
       renderCurrentView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function openModal(id) {
