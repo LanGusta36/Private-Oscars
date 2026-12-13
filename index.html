@@ -32,7 +32,6 @@
       transform: translateY(-4px);
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #11141d; }
     ::-webkit-scrollbar-thumb { background: #2a3042; border-radius: 4px; }
@@ -93,17 +92,13 @@
   <!-- Main Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
 
-    <!-- Top Live Stats (Matches Table4 from Excel) -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2.5 mb-6" id="statsBar">
-      <!-- Dynamically populated -->
-    </section>
+    <!-- Top Live Stats -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2.5 mb-6" id="statsBar"></section>
 
     <!-- VIEW 1: LIBRARY (POSTER GRID) -->
     <section id="view-library" class="space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-900/70 p-3.5 rounded-xl border border-gray-800">
-        <div class="flex flex-wrap items-center gap-2" id="genreFilterPills">
-          <!-- Genre filter buttons -->
-        </div>
+        <div class="flex flex-wrap items-center gap-2" id="genreFilterPills"></div>
 
         <div class="flex items-center gap-3">
           <label class="flex items-center gap-2 text-xs font-medium text-red-400 cursor-pointer bg-red-950/30 border border-red-900/50 px-3 py-1.5 rounded-lg">
@@ -114,20 +109,16 @@
         </div>
       </div>
 
-      <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        <!-- Movie cards -->
-      </div>
+      <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
     </section>
 
     <!-- VIEW 2: EXCEL COLUMN VIEW -->
     <section id="view-columns" class="hidden">
       <div class="mb-4 flex items-center justify-between">
-        <p class="text-xs text-gray-400">A <span class="text-red-400 font-semibold">piros színnel</span> jelölt filmek az adott évben (pl. 2026-ban) megjelent premierek – pontosan úgy, mint a táblázatotokban.</p>
+        <p class="text-xs text-gray-400">A <span class="text-red-400 font-semibold">piros színnel</span> jelölt filmek az adott évben megjelent premierek – pontosan úgy, mint a táblázatotokban.</p>
       </div>
       <div class="overflow-x-auto pb-4">
-        <div id="excelColumnsGrid" class="grid grid-cols-7 min-w-[1050px] gap-3">
-          <!-- 7 genre columns -->
-        </div>
+        <div id="excelColumnsGrid" class="grid grid-cols-7 min-w-[1050px] gap-3"></div>
       </div>
     </section>
 
@@ -149,9 +140,7 @@
         </div>
       </div>
 
-      <div id="oscarCategoriesContainer" class="space-y-8">
-        <!-- Oscar categories by genre -->
-      </div>
+      <div id="oscarCategoriesContainer" class="space-y-8"></div>
     </section>
 
     <!-- VIEW 4: BULK IMPORT & BACKUP -->
@@ -159,7 +148,7 @@
       <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
         <h3 class="text-lg font-bold text-white">📥 Meglévő Excel lista gyors importálása</h3>
         <p class="text-xs text-gray-400 leading-relaxed">
-          Másold ki az Excelből egy adott műfaj filmjeit (soronként egy filmcím), válaszd ki a kategóriát, és az app automatikusan megkeresi őket a TMDB-n, letölti a poszterüket és beállítja, hogy 2026-os megjelenés-e!
+          Másold ki az Excelből egy adott műfaj filmjeit (soronként egy filmcím). Ha több azonos című film létezik, írd mögé a megjelenési évet zárójelben vagy szóköz után (pl. <code class="text-amber-400">The Running Man 2025</code>), és az app pontosan arra az évre fog szűrni!
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -168,21 +157,21 @@
             <select id="importGenreSelect" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></select>
           </div>
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Nézés éve</label>
+            <label class="block text-xs text-gray-400 mb-1">Nézés éve (Szezonhoz igazítva)</label>
             <input type="number" id="importWatchedYear" value="2026" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
           </div>
         </div>
 
         <div>
           <label class="block text-xs text-gray-400 mb-1">Filmcímek (soronként egy cím)</label>
-          <textarea id="bulkImportText" rows="7" placeholder="Sisu: Road to Revenge&#10;Predator: Badlands&#10;The Batman&#10;Blade Runner 2049" class="w-full bg-gray-950 border border-gray-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
+          <textarea id="bulkImportText" rows="7" placeholder="The Running Man 2025&#10;Sinners&#10;Predator: Badlands&#10;The Batman" class="w-full bg-gray-950 border border-gray-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
         </div>
 
         <button onclick="runBulkImport()" id="bulkImportBtn" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-semibold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer">
           🚀 Filmek beolvasása és poszterek letöltése
         </button>
 
-        <div id="importLog" class="text-xs text-gray-300 space-y-1 max-h-48 overflow-y-auto"></div>
+        <div id="importLog" class="text-xs text-gray-300 space-y-2 max-h-72 overflow-y-auto pt-2"></div>
       </div>
 
       <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
@@ -198,24 +187,24 @@
 
   </main>
 
-  <!-- ADD MOVIE MODAL -->
+  <!-- ADD / REPLACE MOVIE MODAL -->
   <div id="addModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-gray-900 border border-gray-700 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-gray-800 flex items-center justify-between">
-        <h3 class="font-bold text-lg text-white">🎬 Új közös film keresése</h3>
-        <button onclick="closeModal('addModal')" class="text-gray-400 hover:text-white text-xl cursor-pointer">&times;</button>
+        <h3 id="addModalTitle" class="font-bold text-lg text-white">🎬 Új közös film keresése</h3>
+        <button onclick="closeAddModal()" class="text-gray-400 hover:text-white text-xl cursor-pointer">&times;</button>
       </div>
 
       <div class="p-4 space-y-4 overflow-y-auto">
         <div class="flex gap-2">
-          <input type="text" id="tmdbSearchInput" onkeyup="if(event.key==='Enter') searchTMDB()" placeholder="Írd be a film címét (magyarul vagy angolul)..." class="flex-1 bg-gray-950 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+          <input type="text" id="tmdbSearchInput" onkeyup="if(event.key==='Enter') searchTMDB()" placeholder="Cím (pl. Running Man 2025 vagy Sinners)..." class="flex-1 bg-gray-950 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
           <button onclick="searchTMDB()" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-semibold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
             Keresés
           </button>
         </div>
 
-        <div id="tmdbSearchResults" class="space-y-3">
-          <p class="text-xs text-gray-500 text-center py-6">Írj be egy filmcímet a kereséshez (pl. Sinners, Dune, Üvöltő szelek)...</p>
+        <div id="tmdbSearchResults" class="space-y-2.5">
+          <p class="text-xs text-gray-500 text-center py-6">Írj be egy filmcímet a kereséshez (évszámot is írhatsz mögé, pl. Running Man 2025)...</p>
         </div>
 
         <!-- Selected Movie Genre & Year Confirmation -->
@@ -226,7 +215,7 @@
               <h4 id="selTitle" class="font-bold text-base text-white"></h4>
               <p id="selMeta" class="text-xs text-gray-400 mt-0.5"></p>
               <span id="selNewBadge" class="hidden inline-block mt-1.5 text-[11px] font-bold bg-red-500/20 text-red-400 border border-red-500/40 px-2 py-0.5 rounded">
-                🔥 2026-OS PREMIER
+                🔥 PREMIER
               </span>
             </div>
           </div>
@@ -290,7 +279,6 @@
   </div>
 
   <script>
-    // Kategóriák pontosan a táblázatotok szerint
     const GENRES = [
       "Akció",
       "Animációs film",
@@ -301,14 +289,13 @@
       "Western"
     ];
 
-    // TMDB Genre ID -> Saját kategória leképezés
     const TMDB_GENRE_MAP = {
       28: "Akció",
       12: "Akció",
       16: "Animációs film",
       18: "Dráma",
       27: "Horror",
-      53: "Horror", // Thriller gyakran Horror/Dráma nálatok
+      53: "Horror",
       10749: "Romantikus",
       35: "Vígjáték",
       37: "Western"
@@ -317,8 +304,9 @@
     let state = {
       movies: [],
       selectedGenreFilter: "Összes",
-      oscarMode: "overall", // 'overall' | 'newRelease'
-      pendingMovie: null
+      oscarMode: "overall",
+      pendingMovie: null,
+      replacingMovieId: null // Ha meglévő rossz találatot cserélünk le
     };
 
     let config = {
@@ -331,6 +319,7 @@
     window.addEventListener("DOMContentLoaded", async () => {
       loadConfigFromUrlOrStorage();
       populateStaticSelects();
+      syncSeasonInputs();
 
       if (!config.tmdbKey) {
         showBanner("⚠️ Kérlek add meg a TMDB API kulcsodat a Beállítások (⚙️) menüben a kereséshez!");
@@ -341,7 +330,6 @@
     });
 
     function loadConfigFromUrlOrStorage() {
-      // Check URL hash for quick partner onboarding (#setup=base64)
       if (window.location.hash.startsWith("#setup=")) {
         try {
           const decoded = JSON.parse(atob(window.location.hash.replace("#setup=", "")));
@@ -377,12 +365,65 @@
       const payload = btoa(JSON.stringify(config));
       const url = `${window.location.origin}${window.location.pathname}#setup=${payload}`;
       navigator.clipboard.writeText(url);
-      alert("Meghívó link a vágólapra másolva! Küldd el a barátnődnek, és nála is azonnal betöltődik minden beállítás és a közös lista.");
+      alert("Meghívó link a vágólapra másolva!");
+    }
+
+    // --- INTELLIGENS TMDB KERESŐ SEGÉDFÜGGVÉNY ---
+    // Leválasztja a cím végéről az évszámot (pl. "Running Man 2025" vagy "Running Man (2025)")
+    function parseTitleAndYear(rawInput) {
+      const trimmed = rawInput.trim();
+      const match = trimmed.match(/^(.*?)\s*[\(\[]?((?:19|20)\d{2})[\)\]]?$/);
+      if (match && match[1].trim().length > 0) {
+        return { cleanTitle: match[1].trim(), year: parseInt(match[2], 10) };
+      }
+      return { cleanTitle: trimmed, year: null };
+    }
+
+    async function queryTMDBSmart(rawInput) {
+      const { cleanTitle, year } = parseTitleAndYear(rawInput);
+      const yearParam = year ? `&year=${year}` : "";
+
+      // 1. Próbálkozás magyar nyelven
+      let urlHu = `https://api.themoviedb.org/3/search/movie?api_key=${config.tmdbKey}&query=${encodeURIComponent(cleanTitle)}${yearParam}&language=hu-HU&include_adult=false`;
+      let res = await fetch(urlHu);
+      let data = await res.json();
+      let results = data.results || [];
+
+      // 2. Ha kevés vagy nincs találat, lekérjük angolul is (új filmeknél sokszor csak angol rekord van)
+      if (results.length < 3) {
+        let urlEn = `https://api.themoviedb.org/3/search/movie?api_key=${config.tmdbKey}&query=${encodeURIComponent(cleanTitle)}${yearParam}&language=en-US&include_adult=false`;
+        let resEn = await fetch(urlEn);
+        let dataEn = await resEn.json();
+        const existingIds = new Set(results.map(r => r.id));
+        (dataEn.results || []).forEach(r => {
+          if (!existingIds.has(r.id)) results.push(r);
+        });
+      }
+
+      // 3. Ha évszámmal sem talált semmit, keressünk rá évszám-szűrő nélkül, és rendezzük népszerűség/év szerint
+      if (results.length === 0 && year) {
+        let fallbackUrl = `https://api.themoviedb.org/3/search/movie?api_key=${config.tmdbKey}&query=${encodeURIComponent(cleanTitle)}&language=hu-HU&include_adult=false`;
+        let fbRes = await fetch(fallbackUrl);
+        let fbData = await fbRes.json();
+        results = fbData.results || [];
+      }
+
+      // Ha volt megadva év, a pontos évszámú találatokat előre soroljuk, azon belül népszerűség szerint
+      results.sort((a, b) => {
+        const yA = a.release_date ? parseInt(a.release_date.split("-")[0]) : 0;
+        const yB = b.release_date ? parseInt(b.release_date.split("-")[0]) : 0;
+        if (year) {
+          if (yA === year && yB !== year) return -1;
+          if (yB === year && yA !== year) return 1;
+        }
+        return (b.popularity || 0) - (a.popularity || 0);
+      });
+
+      return results;
     }
 
     // --- CLOUD & LOCAL STORAGE ---
     async function loadMovies() {
-      // Always load local cache first for instant render
       const localCache = localStorage.getItem("private_oscar_movies");
       if (localCache) {
         state.movies = JSON.parse(localCache);
@@ -424,7 +465,21 @@
       }
     }
 
-    // --- TMDB SEARCH & ADD ---
+    // --- TMDB SEARCH & ADD / REPLACE ---
+    function openReplaceModal(movieId, searchQuery) {
+      state.replacingMovieId = movieId;
+      document.getElementById("addModalTitle").textContent = "🔄 Film javítása / cseréje";
+      document.getElementById("tmdbSearchInput").value = searchQuery;
+      openModal("addModal");
+      searchTMDB();
+    }
+
+    function closeAddModal() {
+      state.replacingMovieId = null;
+      document.getElementById("addModalTitle").textContent = "🎬 Új közös film keresése";
+      closeModal("addModal");
+    }
+
     async function searchTMDB() {
       const query = document.getElementById("tmdbSearchInput").value.trim();
       if (!query) return;
@@ -438,16 +493,16 @@
       document.getElementById("selectedMovieForm").classList.add("hidden");
 
       try {
-        const url = `https://api.themoviedb.org/3/search/movie?api_key=${config.tmdbKey}&query=${encodeURIComponent(query)}&language=hu-HU&include_adult=false`;
-        const res = await fetch(url);
-        const data = await res.json();
+        const results = await queryTMDBSmart(query);
 
-        if (!data.results || data.results.length === 0) {
+        if (results.length === 0) {
           resultsDiv.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Nincs találat erre: "${query}"</p>`;
           return;
         }
 
-        resultsDiv.innerHTML = data.results.slice(0, 6).map(m => {
+        const activeSeasonYear = getActiveSeasonYear();
+
+        resultsDiv.innerHTML = results.slice(0, 8).map(m => {
           const year = m.release_date ? m.release_date.split("-")[0] : "Ismeretlen";
           const poster = m.poster_path ? `https://image.tmdb.org/t/p/w92${m.poster_path}` : "https://via.placeholder.com/92x138?text=Nincs+kep";
           const mappedGenres = [...new Set((m.genre_ids || []).map(id => TMDB_GENRE_MAP[id]).filter(Boolean))];
@@ -458,7 +513,7 @@
               tmdbId: m.id,
               title: m.title,
               originalTitle: m.original_title,
-              releaseYear: parseInt(year) || 2026,
+              releaseYear: parseInt(year) || activeSeasonYear,
               posterPath: m.poster_path || "",
               genres: mappedGenres
             }).replace(/'/g, "&apos;")})'
@@ -466,8 +521,8 @@
               <img src="${poster}" class="w-11 h-16 object-cover rounded-md">
               <div class="flex-1 min-w-0">
                 <div class="font-semibold text-sm text-white truncate">${m.title}</div>
-                <div class="text-xs text-gray-400">${m.original_title} • <span class="${year == 2026 ? 'text-red-400 font-bold' : ''}">${year}</span></div>
-                <div class="text-[11px] text-amber-400/80 mt-0.5">${mappedGenres.join(", ")}</div>
+                <div class="text-xs text-gray-400">${m.original_title} • <span class="${parseInt(year) === activeSeasonYear ? 'text-red-400 font-bold' : 'text-amber-400 font-semibold'}">${year}</span></div>
+                <div class="text-[11px] text-gray-400 mt-0.5">${mappedGenres.join(", ")}</div>
               </div>
               <span class="text-xs bg-gray-800 px-2.5 py-1 rounded-lg text-gray-300">Kiválaszt</span>
             </div>
@@ -480,8 +535,8 @@
 
     function selectSearchResult(movieObj) {
       state.pendingMovie = movieObj;
-      const season = document.getElementById("seasonSelect").value;
-      const watchedYear = season === "all" ? 2026 : parseInt(season);
+      const existingTarget = state.replacingMovieId ? state.movies.find(m => m.id === state.replacingMovieId) : null;
+      const watchedYear = existingTarget ? existingTarget.watchedYear : getActiveSeasonYear();
 
       document.getElementById("selPoster").src = movieObj.posterPath
         ? `https://image.tmdb.org/t/p/w185${movieObj.posterPath}`
@@ -499,9 +554,10 @@
         badge.classList.add("hidden");
       }
 
+      const preselectedGenres = existingTarget ? existingTarget.genres : movieObj.genres;
       const boxContainer = document.getElementById("selGenreCheckboxes");
       boxContainer.innerHTML = GENRES.map(g => {
-        const checked = movieObj.genres.includes(g) ? "checked" : "";
+        const checked = preselectedGenres.includes(g) ? "checked" : "";
         return `
           <label class="flex items-center gap-1.5 bg-gray-900 border border-gray-700 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer hover:border-amber-400">
             <input type="checkbox" value="${g}" ${checked} class="sel-genre-cb accent-amber-500">
@@ -521,24 +577,40 @@
         return;
       }
 
-      const watchedYear = parseInt(document.getElementById("selWatchedYear").value) || 2026;
-      const releaseYear = parseInt(document.getElementById("selReleaseYear").value) || 2026;
+      const watchedYear = parseInt(document.getElementById("selWatchedYear").value) || getActiveSeasonYear();
+      const releaseYear = parseInt(document.getElementById("selReleaseYear").value) || watchedYear;
 
-      const newEntry = {
-        id: "mov_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-        tmdbId: state.pendingMovie.tmdbId,
-        title: state.pendingMovie.title,
-        originalTitle: state.pendingMovie.originalTitle,
-        releaseYear: releaseYear,
-        watchedYear: watchedYear,
-        posterPath: state.pendingMovie.posterPath,
-        genres: chosenGenres,
-        oscarOverall: [], // Műfajok nevei, amiben nyert
-        oscarNewRelease: [] // Műfajok nevei, amiben az adott évi újdonságok közt nyert
-      };
+      if (state.replacingMovieId) {
+        const idx = state.movies.findIndex(m => m.id === state.replacingMovieId);
+        if (idx !== -1) {
+          state.movies[idx] = {
+            ...state.movies[idx],
+            tmdbId: state.pendingMovie.tmdbId,
+            title: state.pendingMovie.title,
+            originalTitle: state.pendingMovie.originalTitle,
+            releaseYear: releaseYear,
+            watchedYear: watchedYear,
+            posterPath: state.pendingMovie.posterPath,
+            genres: chosenGenres
+          };
+        }
+      } else {
+        const newEntry = {
+          id: "mov_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          tmdbId: state.pendingMovie.tmdbId,
+          title: state.pendingMovie.title,
+          originalTitle: state.pendingMovie.originalTitle,
+          releaseYear: releaseYear,
+          watchedYear: watchedYear,
+          posterPath: state.pendingMovie.posterPath,
+          genres: chosenGenres,
+          oscarOverall: [],
+          oscarNewRelease: []
+        };
+        state.movies.unshift(newEntry);
+      }
 
-      state.movies.unshift(newEntry);
-      closeModal("addModal");
+      closeAddModal();
       document.getElementById("tmdbSearchInput").value = "";
       document.getElementById("tmdbSearchResults").innerHTML = "";
       document.getElementById("selectedMovieForm").classList.add("hidden");
@@ -561,7 +633,7 @@
       if (!rawText) return;
 
       const targetGenre = document.getElementById("importGenreSelect").value;
-      const watchedYear = parseInt(document.getElementById("importWatchedYear").value) || 2026;
+      const watchedYear = parseInt(document.getElementById("importWatchedYear").value) || getActiveSeasonYear();
       const lines = rawText.split("\n").map(l => l.trim()).filter(Boolean);
 
       const btn = document.getElementById("bulkImportBtn");
@@ -570,32 +642,37 @@
       btn.textContent = "⏳ Importálás folyamatban...";
       log.innerHTML = "";
 
-      for (const title of lines) {
+      for (const rawLine of lines) {
         try {
-          const url = `https://api.themoviedb.org/3/search/movie?api_key=${config.tmdbKey}&query=${encodeURIComponent(title)}&language=hu-HU`;
-          const res = await fetch(url);
-          const data = await res.json();
-          const hit = data.results && data.results[0];
+          const results = await queryTMDBSmart(rawLine);
+          const hit = results && results[0];
+          const { cleanTitle, year } = parseTitleAndYear(rawLine);
 
-          const releaseYear = hit && hit.release_date ? parseInt(hit.release_date.split("-")[0]) : 2020;
+          const releaseYear = hit && hit.release_date
+            ? parseInt(hit.release_date.split("-")[0])
+            : (year || watchedYear);
 
-          // Ha már létezik ugyanebben a szezonban ez a film, csak hozzáadjuk az új műfajt
           const existing = state.movies.find(m =>
             m.watchedYear === watchedYear &&
-            (m.title.toLowerCase() === title.toLowerCase() || (hit && m.tmdbId === hit.id))
+            ((hit && m.tmdbId === hit.id) || m.title.toLowerCase() === cleanTitle.toLowerCase())
           );
 
           if (existing) {
             if (!existing.genres.includes(targetGenre)) {
               existing.genres.push(targetGenre);
             }
-            log.innerHTML += `<div class="text-blue-400">🔄 Frissítve (plusz műfaj): ${existing.title}</div>`;
+            log.innerHTML += `
+              <div class="flex items-center justify-between bg-gray-950 px-3 py-2 rounded-lg border border-gray-800">
+                <span class="text-blue-400">🔄 Frissítve: <b>${existing.title}</b> (${existing.releaseYear})</span>
+                <button onclick="openReplaceModal('${existing.id}', '${rawLine.replace(/'/g, "\\'")}')" class="text-[11px] bg-gray-800 hover:bg-gray-700 text-amber-400 px-2 py-1 rounded cursor-pointer">✏️ Csere</button>
+              </div>`;
           } else {
+            const newId = "mov_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
             state.movies.push({
-              id: "mov_" + Date.now() + "_" + Math.floor(Math.random() * 99999),
+              id: newId,
               tmdbId: hit ? hit.id : null,
-              title: hit ? hit.title : title,
-              originalTitle: hit ? hit.original_title : title,
+              title: hit ? hit.title : cleanTitle,
+              originalTitle: hit ? hit.original_title : cleanTitle,
               releaseYear: releaseYear,
               watchedYear: watchedYear,
               posterPath: hit ? (hit.poster_path || "") : "",
@@ -603,10 +680,14 @@
               oscarOverall: [],
               oscarNewRelease: []
             });
-            log.innerHTML += `<div class="text-emerald-400">✅ Hozzáadva: ${hit ? hit.title : title} (${releaseYear})</div>`;
+            log.innerHTML += `
+              <div class="flex items-center justify-between bg-gray-950 px-3 py-2 rounded-lg border border-gray-800">
+                <span class="text-emerald-400">✅ Hozzáadva: <b>${hit ? hit.title : cleanTitle}</b> (${releaseYear})</span>
+                <button onclick="openReplaceModal('${newId}', '${rawLine.replace(/'/g, "\\'")}')" class="text-[11px] bg-gray-800 hover:bg-gray-700 text-amber-400 px-2 py-1 rounded cursor-pointer">✏️ Nem ez a film?</button>
+              </div>`;
           }
         } catch (e) {
-          log.innerHTML += `<div class="text-red-400">❌ Hiba ennél: ${title}</div>`;
+          log.innerHTML += `<div class="text-red-400 px-3 py-1">❌ Hiba ennél: ${rawLine}</div>`;
         }
       }
 
@@ -626,11 +707,24 @@
       a.remove();
     }
 
-    // --- FILTERING & RENDERING ---
+    // --- SEASON & FILTERING & RENDERING ---
+    function getActiveSeasonYear() {
+      const season = document.getElementById("seasonSelect").value;
+      return season === "all" ? 2026 : parseInt(season, 10);
+    }
+
+    function syncSeasonInputs() {
+      const yr = getActiveSeasonYear();
+      const impInput = document.getElementById("importWatchedYear");
+      const selInput = document.getElementById("selWatchedYear");
+      if (impInput) impInput.value = yr;
+      if (selInput) selInput.value = yr;
+    }
+
     function getSeasonMovies() {
       const season = document.getElementById("seasonSelect").value;
       if (season === "all") return state.movies;
-      return state.movies.filter(m => m.watchedYear === parseInt(season));
+      return state.movies.filter(m => m.watchedYear === parseInt(season, 10));
     }
 
     function renderAll() {
@@ -640,8 +734,7 @@
     }
 
     function renderStats() {
-      const season = document.getElementById("seasonSelect").value;
-      const targetYear = season === "all" ? 2026 : parseInt(season);
+      const targetYear = getActiveSeasonYear();
       const list = getSeasonMovies();
 
       const totalCount = list.length;
@@ -703,8 +796,7 @@
     }
 
     function renderLibraryGrid() {
-      const season = document.getElementById("seasonSelect").value;
-      const targetYear = season === "all" ? 2026 : parseInt(season);
+      const targetYear = getActiveSeasonYear();
       const onlyNew = document.getElementById("onlyNewReleaseFilter").checked;
       const searchQ = document.getElementById("localSearchInput").value.toLowerCase().trim();
 
@@ -735,9 +827,14 @@
             ${isNew ? `<span class="absolute top-2 left-2 z-10 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">${m.releaseYear}</span>` : `<span class="absolute top-2 left-2 z-10 bg-black/75 text-gray-300 text-[10px] font-medium px-2 py-0.5 rounded">${m.releaseYear}</span>`}
             ${hasOscar ? `<span class="absolute top-2 right-2 z-10 bg-amber-500 text-gray-950 text-xs font-bold px-2 py-0.5 rounded shadow">🏆</span>` : ""}
 
-            <button onclick="deleteMovie('${m.id}')" title="Törlés" class="opacity-0 group-hover:opacity-100 absolute bottom-2 right-2 z-10 bg-red-950/90 hover:bg-red-700 text-red-200 text-xs px-2 py-1 rounded transition cursor-pointer">
-              🗑️
-            </button>
+            <div class="opacity-0 group-hover:opacity-100 absolute bottom-2 right-2 z-10 flex gap-1 transition">
+              <button onclick="openReplaceModal('${m.id}', '${m.title.replace(/'/g, "\\'")}')" title="Film cseréje / javítása" class="bg-gray-900/95 hover:bg-amber-500 hover:text-gray-950 text-amber-300 text-xs px-2 py-1 rounded border border-gray-700 cursor-pointer">
+                ✏️
+              </button>
+              <button onclick="deleteMovie('${m.id}')" title="Törlés" class="bg-red-950/95 hover:bg-red-700 text-red-200 text-xs px-2 py-1 rounded border border-red-900 cursor-pointer">
+                🗑️
+              </button>
+            </div>
 
             <div class="aspect-[2/3] bg-gray-800 overflow-hidden">
               <img src="${poster}" alt="${m.title}" loading="lazy" class="w-full h-full object-cover">
@@ -755,8 +852,7 @@
     }
 
     function renderExcelColumns() {
-      const season = document.getElementById("seasonSelect").value;
-      const targetYear = season === "all" ? 2026 : parseInt(season);
+      const targetYear = getActiveSeasonYear();
       const list = getSeasonMovies();
 
       document.getElementById("excelColumnsGrid").innerHTML = GENRES.map(genre => {
@@ -803,9 +899,8 @@
     async function toggleOscarWinner(movieId, genre) {
       const field = state.oscarMode === "overall" ? "oscarOverall" : "oscarNewRelease";
       const season = document.getElementById("seasonSelect").value;
-      const targetYear = season === "all" ? 2026 : parseInt(season);
+      const targetYear = getActiveSeasonYear();
 
-      // Levesszük az előző győztest ebből a műfajból az adott szezonban
       state.movies.forEach(m => {
         if (season === "all" || m.watchedYear === targetYear) {
           if (!m[field]) m[field] = [];
@@ -829,8 +924,7 @@
     }
 
     function renderOscarGala() {
-      const season = document.getElementById("seasonSelect").value;
-      const targetYear = season === "all" ? 2026 : parseInt(season);
+      const targetYear = getActiveSeasonYear();
       const field = state.oscarMode === "overall" ? "oscarOverall" : "oscarNewRelease";
 
       let list = getSeasonMovies();
@@ -886,6 +980,7 @@
     }
 
     function changeSeason() {
+      syncSeasonInputs();
       renderAll();
     }
 
@@ -905,6 +1000,9 @@
     }
 
     function openModal(id) {
+      if (id === "addModal") {
+        syncSeasonInputs();
+      }
       document.getElementById(id).classList.remove("hidden");
     }
 
