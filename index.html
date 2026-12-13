@@ -75,10 +75,13 @@
         🎬 Közös Filmlista
       </button>
       <button onclick="switchTab('columns')" id="tab-columns" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
-        📊 Műfaji Táblázat (Excel nézet)
+        📊 Műfaji Táblázat
       </button>
       <button onclick="switchTab('oscars')" id="tab-oscars" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
         🏆 Privát Oscar Gála
+      </button>
+      <button onclick="switchTab('compare')" id="tab-compare" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
+        ⚔️ Összehasonlító
       </button>
       <button onclick="switchTab('import')" id="tab-import" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
         📥 Tömeges Import / Mentés
@@ -100,12 +103,15 @@
       <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-900/70 p-3.5 rounded-xl border border-gray-800">
         <div class="flex flex-wrap items-center gap-2" id="genreFilterPills"></div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
           <label class="flex items-center gap-2 text-xs font-medium text-red-400 cursor-pointer bg-red-950/30 border border-red-900/50 px-3 py-1.5 rounded-lg">
             <input type="checkbox" id="onlyNewReleaseFilter" onchange="renderCurrentView()" class="accent-red-500 rounded">
             Csak az adott év megjelenései
           </label>
           <input type="text" id="localSearchInput" oninput="renderCurrentView()" placeholder="Keresés a listában..." class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+          <button onclick="openModal('addModal')" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs px-3.5 py-1.5 rounded-lg flex items-center gap-1 transition cursor-pointer">
+            <span>+</span> Új film
+          </button>
         </div>
       </div>
 
@@ -114,8 +120,11 @@
 
     <!-- VIEW 2: EXCEL COLUMN VIEW -->
     <section id="view-columns" class="hidden">
-      <div class="mb-4 flex items-center justify-between">
-        <p class="text-xs text-gray-400">A <span class="text-red-400 font-semibold">piros színnel</span> jelölt filmek az adott évben megjelent premierek – pontosan úgy, mint a táblázatotokban.</p>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs text-gray-400">A <span class="text-red-400 font-semibold">piros színnel</span> jelölt filmek az adott évben megjelent premierek.</p>
+        <button onclick="openModal('addModal')" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">
+          + Új film hozzáadása
+        </button>
       </div>
       <div class="overflow-x-auto pb-4">
         <div id="excelColumnsGrid" class="grid grid-cols-7 min-w-[1050px] gap-3"></div>
@@ -124,15 +133,22 @@
 
     <!-- VIEW 3: PRIVATE OSCAR GALA -->
     <section id="view-oscars" class="hidden space-y-6">
-      <div class="bg-gradient-to-r from-gray-900 via-[#181510] to-gray-900 border border-amber-500/30 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+
+      <!-- Dicsőségtábla: Az adott szezon vagy összes év díjazottjai -->
+      <div id="oscarWinnersSummary" class="bg-gray-900/90 border border-amber-500/30 rounded-2xl p-5 space-y-4">
+        <!-- Dynamically populated -->
+      </div>
+
+      <!-- Szavazó / Jelölő felület -->
+      <div class="bg-gradient-to-r from-gray-900 via-[#181510] to-gray-900 border border-gray-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="font-oscar text-2xl font-bold gold-gradient">ÉV VÉGI DÍJÁTADÓ</h2>
-          <p class="text-sm text-gray-300 mt-1">Válasszátok ki műfajonként a győztest mindkét fő kategóriában!</p>
+          <h2 class="font-oscar text-xl font-bold gold-gradient">DÍJAZOTTAK KIVÁLASZTÁSA</h2>
+          <p class="text-xs text-gray-400 mt-1">Kattints arra a filmre, amelyiknek az adott műfajban az Oscar-díjat adjátok!</p>
         </div>
 
         <div class="flex bg-gray-950 p-1 rounded-xl border border-gray-800">
           <button onclick="setOscarMode('overall')" id="oscarModeOverall" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-gray-950 transition cursor-pointer">
-            🌟 Összes idei nézett filmből
+            🌟 Összes adott évi nézett filmből
           </button>
           <button onclick="setOscarMode('newRelease')" id="oscarModeNew" class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer">
             🔥 Csak az adott év megjelenéseiből
@@ -143,7 +159,39 @@
       <div id="oscarCategoriesContainer" class="space-y-8"></div>
     </section>
 
-    <!-- VIEW 4: BULK IMPORT & BACKUP -->
+    <!-- VIEW 4: MOVIE COMPARISON -->
+    <section id="view-compare" class="hidden space-y-6">
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-oscar text-xl font-bold gold-gradient">⚔️ FILM ÖSSZEHASONLÍTÓ</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Válasszatok ki legfeljebb 4 filmet (akár a jelöltjeiteket), hogy egymás mellett döntsétek el, melyik volt a jobb!</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadOscarWinnersToCompare()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
+              🏆 Idei Oscar-díjasok betöltése
+            </button>
+            <button onclick="clearCompare()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs px-3 py-1.5 rounded-lg cursor-pointer">
+              Lista ürítése
+            </button>
+          </div>
+        </div>
+
+        <!-- Film hozzáadása az összehasonlítóhoz -->
+        <div class="flex flex-wrap gap-2">
+          <select id="compareMovieSelect" class="flex-1 min-w-[220px] bg-gray-950 border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+            <option value="">-- Válassz filmet a listátokból --</option>
+          </select>
+          <button onclick="addSelectedToCompare()" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
+            + Hozzáadás az összehasonlításhoz
+          </button>
+        </div>
+      </div>
+
+      <div id="compareGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- VIEW 5: BULK IMPORT & BACKUP -->
     <section id="view-import" class="hidden max-w-3xl mx-auto space-y-6">
       <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
         <h3 class="text-lg font-bold text-white">📥 Meglévő Excel lista gyors importálása</h3>
@@ -306,7 +354,8 @@
       selectedGenreFilter: "Összes",
       oscarMode: "overall",
       pendingMovie: null,
-      replacingMovieId: null // Ha meglévő rossz találatot cserélünk le
+      replacingMovieId: null,
+      compareIds: [] // Összehasonlításra kijelölt film ID-k
     };
 
     let config = {
@@ -368,8 +417,7 @@
       alert("Meghívó link a vágólapra másolva!");
     }
 
-    // --- INTELLIGENS TMDB KERESŐ SEGÉDFÜGGVÉNY ---
-    // Leválasztja a cím végéről az évszámot (pl. "Running Man 2025" vagy "Running Man (2025)")
+    // --- INTELLIGENS TMDB KERESŐ ---
     function parseTitleAndYear(rawInput) {
       const trimmed = rawInput.trim();
       const match = trimmed.match(/^(.*?)\s*[\(\[]?((?:19|20)\d{2})[\)\]]?$/);
@@ -383,13 +431,11 @@
       const { cleanTitle, year } = parseTitleAndYear(rawInput);
       const yearParam = year ? `&year=${year}` : "";
 
-      // 1. Próbálkozás magyar nyelven
       let urlHu = `https://api.themoviedb.org/3/search/movie?api_key=${config.tmdbKey}&query=${encodeURIComponent(cleanTitle)}${yearParam}&language=hu-HU&include_adult=false`;
       let res = await fetch(urlHu);
       let data = await res.json();
       let results = data.results || [];
 
-      // 2. Ha kevés vagy nincs találat, lekérjük angolul is (új filmeknél sokszor csak angol rekord van)
       if (results.length < 3) {
         let urlEn = `https://api.themoviedb.org/3/search/movie?api_key=${config.tmdbKey}&query=${encodeURIComponent(cleanTitle)}${yearParam}&language=en-US&include_adult=false`;
         let resEn = await fetch(urlEn);
@@ -400,7 +446,6 @@
         });
       }
 
-      // 3. Ha évszámmal sem talált semmit, keressünk rá évszám-szűrő nélkül, és rendezzük népszerűség/év szerint
       if (results.length === 0 && year) {
         let fallbackUrl = `https://api.themoviedb.org/3/search/movie?api_key=${config.tmdbKey}&query=${encodeURIComponent(cleanTitle)}&language=hu-HU&include_adult=false`;
         let fbRes = await fetch(fallbackUrl);
@@ -408,7 +453,6 @@
         results = fbData.results || [];
       }
 
-      // Ha volt megadva év, a pontos évszámú találatokat előre soroljuk, azon belül népszerűség szerint
       results.sort((a, b) => {
         const yA = a.release_date ? parseInt(a.release_date.split("-")[0]) : 0;
         const yB = b.release_date ? parseInt(b.release_date.split("-")[0]) : 0;
@@ -515,6 +559,8 @@
               originalTitle: m.original_title,
               releaseYear: parseInt(year) || activeSeasonYear,
               posterPath: m.poster_path || "",
+              voteAverage: m.vote_average || 0,
+              overview: m.overview || "",
               genres: mappedGenres
             }).replace(/'/g, "&apos;")})'
             class="flex items-center gap-3 p-2.5 rounded-xl bg-gray-950 hover:bg-gray-800 border border-gray-800 cursor-pointer transition">
@@ -591,6 +637,8 @@
             releaseYear: releaseYear,
             watchedYear: watchedYear,
             posterPath: state.pendingMovie.posterPath,
+            voteAverage: state.pendingMovie.voteAverage || 0,
+            overview: state.pendingMovie.overview || "",
             genres: chosenGenres
           };
         }
@@ -603,6 +651,8 @@
           releaseYear: releaseYear,
           watchedYear: watchedYear,
           posterPath: state.pendingMovie.posterPath,
+          voteAverage: state.pendingMovie.voteAverage || 0,
+          overview: state.pendingMovie.overview || "",
           genres: chosenGenres,
           oscarOverall: [],
           oscarNewRelease: []
@@ -620,6 +670,7 @@
     async function deleteMovie(id) {
       if (!confirm("Biztosan törlöd ezt a filmet a listából?")) return;
       state.movies = state.movies.filter(m => m.id !== id);
+      state.compareIds = state.compareIds.filter(cid => cid !== id);
       await saveMovies();
     }
 
@@ -676,6 +727,8 @@
               releaseYear: releaseYear,
               watchedYear: watchedYear,
               posterPath: hit ? (hit.poster_path || "") : "",
+              voteAverage: hit ? (hit.vote_average || 0) : 0,
+              overview: hit ? (hit.overview || "") : "",
               genres: [targetGenre],
               oscarOverall: [],
               oscarNewRelease: []
@@ -793,6 +846,7 @@
       renderLibraryGrid();
       renderExcelColumns();
       renderOscarGala();
+      renderCompareView();
     }
 
     function renderLibraryGrid() {
@@ -812,14 +866,22 @@
       }
 
       const grid = document.getElementById("movieGrid");
-      if (list.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500 text-sm">Nincs megjeleníthető film ezzel a szűrővel.</div>`;
-        return;
-      }
 
-      grid.innerHTML = list.map(m => {
+      // Első kártya mindig a gyors "+ Új film hozzáadása" kártya
+      const addCardHtml = `
+        <div onclick="openModal('addModal')" class="bg-gray-900/40 hover:bg-gray-900 border-2 border-dashed border-gray-700 hover:border-amber-400 rounded-xl flex flex-col items-center justify-center p-4 min-h-[260px] cursor-pointer transition group text-center">
+          <div class="w-12 h-12 rounded-full bg-amber-500/15 group-hover:bg-amber-500 text-amber-400 group-hover:text-gray-950 flex items-center justify-center text-2xl font-bold transition mb-3">
+            +
+          </div>
+          <div class="font-bold text-sm text-gray-200 group-hover:text-amber-300">Új film hozzáadása</div>
+          <div class="text-[11px] text-gray-500 mt-1">Keresés cím alapján a ${targetYear}-os szezonba</div>
+        </div>
+      `;
+
+      const cardsHtml = list.map(m => {
         const isNew = m.releaseYear === targetYear;
         const hasOscar = (m.oscarOverall && m.oscarOverall.length > 0) || (m.oscarNewRelease && m.oscarNewRelease.length > 0);
+        const inCompare = state.compareIds.includes(m.id);
         const poster = m.posterPath ? `https://image.tmdb.org/t/p/w342${m.posterPath}` : "https://via.placeholder.com/342x513?text=Nincs+Poszter";
 
         return `
@@ -828,6 +890,9 @@
             ${hasOscar ? `<span class="absolute top-2 right-2 z-10 bg-amber-500 text-gray-950 text-xs font-bold px-2 py-0.5 rounded shadow">🏆</span>` : ""}
 
             <div class="opacity-0 group-hover:opacity-100 absolute bottom-2 right-2 z-10 flex gap-1 transition">
+              <button onclick="toggleCompareMovie('${m.id}')" title="Összehasonlításba tesz" class="${inCompare ? 'bg-amber-500 text-gray-950' : 'bg-gray-900/95 text-gray-200'} hover:bg-amber-400 hover:text-gray-950 text-xs px-2 py-1 rounded border border-gray-700 cursor-pointer">
+                ⚔️
+              </button>
               <button onclick="openReplaceModal('${m.id}', '${m.title.replace(/'/g, "\\'")}')" title="Film cseréje / javítása" class="bg-gray-900/95 hover:bg-amber-500 hover:text-gray-950 text-amber-300 text-xs px-2 py-1 rounded border border-gray-700 cursor-pointer">
                 ✏️
               </button>
@@ -849,6 +914,8 @@
           </div>
         `;
       }).join("");
+
+      grid.innerHTML = addCardHtml + cardsHtml;
     }
 
     function renderExcelColumns() {
@@ -880,7 +947,7 @@
       }).join("");
     }
 
-    // --- OSCAR VOTING LOGIC ---
+    // --- OSCAR VOTING & SUMMARY LOGIC ---
     function setOscarMode(mode) {
       state.oscarMode = mode;
       const btnOverall = document.getElementById("oscarModeOverall");
@@ -923,7 +990,67 @@
       await saveMovies();
     }
 
+    function renderOscarWinnersSummary() {
+      const season = document.getElementById("seasonSelect").value;
+      const yearsToRender = season === "all"
+        ? [...new Set(state.movies.map(m => m.watchedYear))].sort((a, b) => b - a)
+        : [parseInt(season, 10)];
+
+      if (yearsToRender.length === 0) {
+        document.getElementById("oscarWinnersSummary").innerHTML = `<p class="text-xs text-gray-400">Még nincs rögzített szezon.</p>`;
+        return;
+      }
+
+      document.getElementById("oscarWinnersSummary").innerHTML = yearsToRender.map(yr => {
+        const yearMovies = state.movies.filter(m => m.watchedYear === yr);
+
+        const overallRows = GENRES.map(g => {
+          const w = yearMovies.find(m => (m.oscarOverall || []).includes(g));
+          return `
+            <div class="flex items-center justify-between py-1.5 border-b border-gray-800/70 text-xs">
+              <span class="text-gray-400">${g}:</span>
+              ${w ? `<span class="font-semibold text-amber-300">🏆 ${w.title} <span class="text-gray-500">(${w.releaseYear})</span></span>` : `<span class="text-gray-600 italic">Még nincs jelölve</span>`}
+            </div>
+          `;
+        }).join("");
+
+        const newReleaseRows = GENRES.map(g => {
+          const w = yearMovies.find(m => (m.oscarNewRelease || []).includes(g));
+          return `
+            <div class="flex items-center justify-between py-1.5 border-b border-gray-800/70 text-xs">
+              <span class="text-gray-400">${g}:</span>
+              ${w ? `<span class="font-semibold text-red-400">🔥 ${w.title} <span class="text-gray-500">(${w.releaseYear})</span></span>` : `<span class="text-gray-600 italic">Még nincs jelölve</span>`}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-2">
+              <h3 class="font-oscar text-lg font-bold gold-gradient">🏆 ${yr}-OS PRIVÁT OSCAR DICSŐSÉGTÁBLA</h3>
+              <button onclick="loadYearWinnersToCompare(${yr})" class="text-[11px] bg-gray-800 hover:bg-gray-700 text-amber-300 px-3 py-1 rounded-lg border border-gray-700 cursor-pointer">
+                ⚔️ ${yr}-os díjazottak összehasonlítása
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="bg-gray-950/80 border border-gray-800 rounded-xl p-4">
+                <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">🌟 Összes ${yr}-ban nézett filmből</div>
+                ${overallRows}
+              </div>
+              <div class="bg-gray-950/80 border border-gray-800 rounded-xl p-4">
+                <div class="text-xs font-bold text-red-400 uppercase tracking-wider mb-2">🔥 Csak a ${yr}-os megjelenésekből</div>
+                ${newReleaseRows}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join(`<hr class="border-gray-800 my-4">`);
+    }
+
     function renderOscarGala() {
+      renderOscarWinnersSummary();
+
       const targetYear = getActiveSeasonYear();
       const field = state.oscarMode === "overall" ? "oscarOverall" : "oscarNewRelease";
 
@@ -945,7 +1072,15 @@
                 </span>
                 <h3 class="font-oscar text-xl font-bold text-white">Legjobb ${genre}</h3>
               </div>
-              ${winner ? `<div class="bg-amber-500/20 border border-amber-400/50 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-bold">🏆 Győztes: ${winner.title}</div>` : `<div class="text-xs text-gray-500">Még nincs győztes választva</div>`}
+
+              <div class="flex items-center gap-2">
+                ${nominees.length >= 2 ? `
+                  <button onclick="compareCategoryNominees('${genre}')" class="bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs px-3 py-1.5 rounded-xl border border-gray-700 cursor-pointer">
+                    ⚔️ Jelöltek összehasonlítása
+                  </button>
+                ` : ""}
+                ${winner ? `<div class="bg-amber-500/20 border border-amber-400/50 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-bold">🏆 Győztes: ${winner.title}</div>` : `<div class="text-xs text-gray-500">Még nincs győztes</div>`}
+              </div>
             </div>
 
             ${nominees.length === 0 ? `<p class="text-xs text-gray-500">Ebben a kategóriában még nincs jelölt.</p>` : `
@@ -974,6 +1109,138 @@
       }).join("");
     }
 
+    // --- MOVIE COMPARISON LOGIC ---
+    function toggleCompareMovie(id) {
+      if (state.compareIds.includes(id)) {
+        state.compareIds = state.compareIds.filter(cid => cid !== id);
+      } else {
+        if (state.compareIds.length >= 4) {
+          state.compareIds.shift(); // Legfeljebb 4 filmet tartunk bent
+        }
+        state.compareIds.push(id);
+      }
+      renderCurrentView();
+    }
+
+    function addSelectedToCompare() {
+      const sel = document.getElementById("compareMovieSelect");
+      const id = sel.value;
+      if (!id) return;
+      if (!state.compareIds.includes(id)) {
+        if (state.compareIds.length >= 4) state.compareIds.shift();
+        state.compareIds.push(id);
+      }
+      sel.value = "";
+      renderCompareView();
+    }
+
+    function clearCompare() {
+      state.compareIds = [];
+      renderCompareView();
+    }
+
+    function compareCategoryNominees(genre) {
+      const targetYear = getActiveSeasonYear();
+      let list = getSeasonMovies();
+      if (state.oscarMode === "newRelease") {
+        list = list.filter(m => m.releaseYear === targetYear);
+      }
+      const nominees = list.filter(m => m.genres.includes(genre)).slice(0, 4);
+      state.compareIds = nominees.map(m => m.id);
+      switchTab("compare");
+    }
+
+    function loadYearWinnersToCompare(yr) {
+      const yearMovies = state.movies.filter(m => m.watchedYear === yr);
+      const winners = yearMovies.filter(m =>
+        (m.oscarOverall && m.oscarOverall.length > 0) ||
+        (m.oscarNewRelease && m.oscarNewRelease.length > 0)
+      ).slice(0, 4);
+
+      if (winners.length === 0) {
+        alert(`A ${yr}-os szezonban még nincs kiválasztott Oscar-díjas film.`);
+        return;
+      }
+      state.compareIds = winners.map(m => m.id);
+      switchTab("compare");
+    }
+
+    function loadOscarWinnersToCompare() {
+      loadYearWinnersToCompare(getActiveSeasonYear());
+    }
+
+    function renderCompareView() {
+      // Dropdown feltöltése az összes nézett filmmel
+      const selectEl = document.getElementById("compareMovieSelect");
+      const sortedMovies = [...state.movies].sort((a, b) => a.title.localeCompare(b.title));
+      selectEl.innerHTML = `<option value="">-- Válassz filmet a listátokból (${sortedMovies.length} db) --</option>` +
+        sortedMovies.map(m => `<option value="${m.id}">${m.title} (${m.releaseYear}) — [${m.watchedYear}-os szezon]</option>`).join("");
+
+      const grid = document.getElementById("compareGrid");
+      const selectedMovies = state.compareIds
+        .map(id => state.movies.find(m => m.id === id))
+        .filter(Boolean);
+
+      if (selectedMovies.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-gray-900/50 border border-dashed border-gray-800 rounded-2xl p-10 text-center space-y-2">
+            <div class="text-3xl">⚔️</div>
+            <div class="text-sm font-semibold text-gray-300">Még nem választottál ki filmeket az összehasonlításhoz</div>
+            <div class="text-xs text-gray-500">Válassz a fenti legördülő listából, vagy kattints a kártyákon lévő ⚔️ ikonra!</div>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = selectedMovies.map(m => {
+        const poster = m.posterPath ? `https://image.tmdb.org/t/p/w342${m.posterPath}` : "https://via.placeholder.com/342x513?text=Nincs+Poszter";
+        const rating = m.voteAverage ? `${m.voteAverage.toFixed(1)} / 10` : "Nincs adat";
+        const awards = [
+          ...(m.oscarOverall || []).map(g => `🌟 Legjobb ${g} (${m.watchedYear})`),
+          ...(m.oscarNewRelease || []).map(g => `🔥 Legjobb új ${g} (${m.releaseYear})`)
+        ];
+
+        return `
+          <div class="bg-gray-900 border ${awards.length > 0 ? 'gold-border' : 'border-gray-800'} rounded-2xl overflow-hidden flex flex-col">
+            <div class="relative aspect-[2/3] bg-gray-800">
+              <img src="${poster}" class="w-full h-full object-cover">
+              <button onclick="toggleCompareMovie('${m.id}')" class="absolute top-2 right-2 bg-black/80 hover:bg-red-600 text-white text-xs px-2.5 py-1 rounded-lg cursor-pointer">
+                ✕ Eltávolít
+              </button>
+              <span class="absolute bottom-2 left-2 bg-black/80 text-amber-400 text-xs font-bold px-2.5 py-1 rounded-lg">
+                ⭐ TMDB: ${rating}
+              </span>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <h3 class="font-bold text-base text-white">${m.title}</h3>
+                <p class="text-xs text-gray-400">${m.originalTitle} • <span class="text-amber-400 font-semibold">${m.releaseYear}</span></p>
+
+                <div class="flex flex-wrap gap-1 mt-2">
+                  ${m.genres.map(g => `<span class="text-[11px] bg-gray-800 text-gray-300 px-2 py-0.5 rounded">${g}</span>`).join("")}
+                </div>
+
+                ${awards.length > 0 ? `
+                  <div class="mt-3 space-y-1 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2">
+                    ${awards.map(a => `<div class="text-[11px] font-semibold text-amber-300">${a}</div>`).join("")}
+                  </div>
+                ` : ""}
+
+                <p class="text-xs text-gray-400 mt-3 line-clamp-4 leading-relaxed">
+                  ${m.overview || "Nincs magyar nyelvű leírás ehhez a filmhez."}
+                </p>
+              </div>
+
+              <div class="pt-2 border-t border-gray-800 text-[11px] text-gray-500 flex justify-between">
+                <span>Nézés éve: <b class="text-gray-300">${m.watchedYear}</b></span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     // --- UI HELPERS ---
     function populateStaticSelects() {
       document.getElementById("importGenreSelect").innerHTML = GENRES.map(g => `<option value="${g}">${g}</option>`).join("");
@@ -985,7 +1252,7 @@
     }
 
     function switchTab(tabName) {
-      ["library", "columns", "oscars", "import"].forEach(t => {
+      ["library", "columns", "oscars", "compare", "import"].forEach(t => {
         document.getElementById(`view-${t}`).classList.add("hidden");
         const btn = document.getElementById(`tab-${t}`);
         btn.classList.remove("border-amber-400", "text-amber-400");
