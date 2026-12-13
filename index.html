@@ -54,7 +54,6 @@
     .pt-safe {
       padding-top: env(safe-area-inset-top);
     }
-    /* Rejtett görgetősáv mobil vízszintes sávokhoz */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -81,11 +80,8 @@
           🔄 <span class="hidden md:inline">Szinkron</span>
         </button>
 
-        <select id="seasonSelect" onchange="changeSeason()" class="bg-gray-900 border border-gray-700 text-xs sm:text-sm rounded-xl min-h-[38px] px-2.5 text-amber-400 font-semibold focus:outline-none focus:border-amber-500">
-          <option value="2026">2026</option>
-          <option value="2025">2025</option>
-          <option value="2027">2027</option>
-          <option value="all">Mind</option>
+        <!-- Dinamikus Szezonválasztó -->
+        <select id="seasonSelect" onchange="handleSeasonSelectChange()" class="bg-gray-900 border border-gray-700 text-xs sm:text-sm rounded-xl min-h-[38px] px-2.5 text-amber-400 font-semibold focus:outline-none focus:border-amber-500">
         </select>
 
         <button onclick="openModal('addModal')" class="bg-amber-500 active:scale-95 hover:bg-amber-400 text-gray-950 font-bold text-xs sm:text-sm min-h-[38px] px-3 rounded-xl flex items-center gap-1 transition cursor-pointer">
@@ -141,16 +137,14 @@
   <!-- Main Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-3.5 sm:py-6">
 
-    <!-- Top Live Stats (Mobilon vízszintesen húzható, gépen 9 oszlopos rács) -->
+    <!-- Top Live Stats -->
     <section class="flex lg:grid lg:grid-cols-9 gap-2 overflow-x-auto no-scrollbar pb-1 mb-4 sm:mb-6" id="statsBar"></section>
 
     <!-- VIEW 1: LIBRARY (POSTER GRID) -->
     <section id="view-library" class="space-y-3.5 sm:space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-gray-900/80 p-3 rounded-2xl border border-gray-800">
-        <!-- Műfaj szűrő gombok -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="genreFilterPills"></div>
 
-        <!-- Kereső + Premier szűrő -->
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <label class="flex items-center gap-1.5 text-xs font-medium text-red-400 cursor-pointer bg-red-950/40 border border-red-900/50 px-3 min-h-[40px] rounded-xl shrink-0">
             <input type="checkbox" id="onlyNewReleaseFilter" onchange="renderCurrentView()" class="accent-red-500 w-4 h-4 rounded">
@@ -163,7 +157,7 @@
       <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-4"></div>
     </section>
 
-    <!-- VIEW 2: EXCEL COLUMN VIEW (Mobilon egymás alatti kártyák, gépen 7 oszlopos Excel nézet) -->
+    <!-- VIEW 2: EXCEL COLUMN VIEW -->
     <section id="view-columns" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2">
         <p class="text-xs text-gray-400">A <span class="text-red-400 font-semibold">piros</span> címek az adott évi premierek.</p>
@@ -245,7 +239,7 @@
 
   </main>
 
-  <!-- ADD / REPLACE MOVIE MODAL (Mobilon alulról felúszó Bottom Sheet) -->
+  <!-- ADD / REPLACE MOVIE MODAL -->
   <div id="addModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden pb-safe">
       <div class="p-4 border-b border-gray-800 flex items-center justify-between">
@@ -302,11 +296,27 @@
     </div>
   </div>
 
-  <!-- SETTINGS MODAL (Mobilon alulról felúszó Bottom Sheet) -->
+  <!-- NEW SEASON MODAL -->
+  <div id="newSeasonModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-gray-900 border border-gray-700 rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <h3 class="font-bold text-base text-white">📅 Új szezon létrehozása</h3>
+        <button onclick="closeNewSeasonModal()" class="text-gray-400 hover:text-white text-xl cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-gray-400">Add meg az új évszámot (pl. 2028 vagy 2024), és azonnal megjelenik a szezonválasztóban:</p>
+      <input type="number" id="newSeasonYearInput" placeholder="pl. 2028" min="1950" max="2100" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 min-h-[44px] text-base text-white focus:outline-none focus:border-amber-400">
+      <div class="flex gap-2">
+        <button onclick="closeNewSeasonModal()" class="flex-1 bg-gray-800 text-gray-300 font-semibold min-h-[42px] rounded-xl text-xs cursor-pointer">Mégse</button>
+        <button onclick="confirmAddSeason()" class="flex-1 bg-amber-500 text-gray-950 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">Hozzáadás</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto pb-safe">
       <div class="flex items-center justify-between border-b border-gray-800 pb-3">
-        <h3 class="font-bold text-lg text-white">⚙️ Adatbázis & Nevek</h3>
+        <h3 class="font-bold text-lg text-white">⚙️ Adatbázis, Szezonok & Nevek</h3>
         <button onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-gray-800 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
@@ -320,6 +330,15 @@
             <label class="block text-pink-400 font-semibold mb-1">🐱 2. szavazó</label>
             <input type="text" id="cfgP2Name" placeholder="Cica" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white">
           </div>
+        </div>
+
+        <!-- Elérhető szezonok kezelése -->
+        <div class="bg-gray-950 p-3 rounded-2xl border border-gray-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-amber-400 font-semibold">📅 Kezelt szezonok</label>
+            <button onclick="openNewSeasonModal()" class="text-[11px] bg-gray-800 hover:bg-gray-700 text-amber-300 px-2.5 py-1 rounded-lg cursor-pointer">+ Új év</button>
+          </div>
+          <div id="settingsSeasonsList" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <div>
@@ -378,8 +397,13 @@
       37: "Western"
     };
 
+    const DEFAULT_SEASONS = [2027, 2026, 2025];
+
     let state = {
       movies: [],
+      seasons: [...DEFAULT_SEASONS],
+      activeSeason: localStorage.getItem("private_oscar_active_season") || "2026",
+      activeTab: localStorage.getItem("private_oscar_active_tab") || "library",
       selectedGenreFilter: "Összes",
       oscarMode: "overall",
       pendingMovie: null,
@@ -396,16 +420,139 @@
 
     window.addEventListener("DOMContentLoaded", async () => {
       loadConfigFromUrlOrStorage();
+      loadLocalSeasons();
       populateStaticSelects();
+      renderSeasonDropdown();
       syncSeasonInputs();
+
+      // Visszaállítjuk az utoljára nézett fület
+      if (state.activeTab && ["library", "columns", "oscars", "import"].includes(state.activeTab)) {
+        switchTab(state.activeTab, false);
+      }
 
       if (!config.tmdbKey) {
         showBanner("⚠️ Add meg a TMDB API kulcsodat a Beállítások (⚙️) menüben!");
       }
 
       await loadMovies();
+      mergeMovieYearsIntoSeasons();
+      renderSeasonDropdown();
+      syncSeasonInputs();
       renderAll();
     });
+
+    function loadLocalSeasons() {
+      const savedSeasons = localStorage.getItem("private_oscar_seasons");
+      if (savedSeasons) {
+        try {
+          const parsed = JSON.parse(savedSeasons);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.seasons = [...new Set([...DEFAULT_SEASONS, ...parsed])].sort((a, b) => b - a);
+          }
+        } catch (e) {}
+      }
+    }
+
+    function mergeMovieYearsIntoSeasons() {
+      const movieYears = state.movies.map(m => parseInt(m.watchedYear, 10)).filter(y => !isNaN(y));
+      const merged = [...new Set([...state.seasons, ...movieYears])].sort((a, b) => b - a);
+      state.seasons = merged;
+      localStorage.setItem("private_oscar_seasons", JSON.stringify(state.seasons));
+    }
+
+    function renderSeasonDropdown() {
+      const sel = document.getElementById("seasonSelect");
+      if (!sel) return;
+
+      // Biztosítjuk, hogy a mentett activeSeason létezzen a listában
+      if (state.activeSeason !== "all") {
+        const num = parseInt(state.activeSeason, 10);
+        if (!isNaN(num) && !state.seasons.includes(num)) {
+          state.seasons.push(num);
+          state.seasons.sort((a, b) => b - a);
+        }
+      }
+
+      let optionsHtml = state.seasons.map(yr => `<option value="${yr}">${yr}</option>`).join("");
+      optionsHtml += `<option value="all">Mind</option>`;
+      optionsHtml += `<option value="__NEW__">➕ Új szezon...</option>`;
+      sel.innerHTML = optionsHtml;
+      sel.value = state.activeSeason;
+
+      renderSettingsSeasonsList();
+    }
+
+    function renderSettingsSeasonsList() {
+      const container = document.getElementById("settingsSeasonsList");
+      if (!container) return;
+      container.innerHTML = state.seasons.map(yr => {
+        const hasMovies = state.movies.some(m => m.watchedYear === yr);
+        return `
+          <span class="inline-flex items-center gap-1.5 bg-gray-900 border border-gray-700 px-2.5 py-1 rounded-lg text-gray-200 font-semibold">
+            ${yr}
+            ${!hasMovies && state.seasons.length > 1 ? `<button onclick="removeSeason(${yr})" title="Szezon eltávolítása" class="text-gray-500 hover:text-red-400 cursor-pointer">&times;</button>` : ""}
+          </span>
+        `;
+      }).join("");
+    }
+
+    async function removeSeason(yr) {
+      state.seasons = state.seasons.filter(y => y !== yr);
+      localStorage.setItem("private_oscar_seasons", JSON.stringify(state.seasons));
+      if (state.activeSeason === String(yr)) {
+        state.activeSeason = String(state.seasons[0] || 2026);
+        localStorage.setItem("private_oscar_active_season", state.activeSeason);
+      }
+      renderSeasonDropdown();
+      syncSeasonInputs();
+      renderAll();
+      await saveMovies();
+    }
+
+    function handleSeasonSelectChange() {
+      const sel = document.getElementById("seasonSelect");
+      if (sel.value === "__NEW__") {
+        sel.value = state.activeSeason;
+        openNewSeasonModal();
+        return;
+      }
+      state.activeSeason = sel.value;
+      localStorage.setItem("private_oscar_active_season", state.activeSeason);
+      syncSeasonInputs();
+      renderAll();
+    }
+
+    function openNewSeasonModal() {
+      const maxYear = Math.max(...state.seasons, new Date().getFullYear());
+      document.getElementById("newSeasonYearInput").value = maxYear + 1;
+      openModal("newSeasonModal");
+    }
+
+    function closeNewSeasonModal() {
+      closeModal("newSeasonModal");
+    }
+
+    async function confirmAddSeason() {
+      const input = document.getElementById("newSeasonYearInput");
+      const yr = parseInt(input.value, 10);
+      if (isNaN(yr) || yr < 1950 || yr > 2100) {
+        alert("Adj meg egy érvényes évszámot (pl. 2028)!");
+        return;
+      }
+      if (!state.seasons.includes(yr)) {
+        state.seasons.push(yr);
+        state.seasons.sort((a, b) => b - a);
+        localStorage.setItem("private_oscar_seasons", JSON.stringify(state.seasons));
+      }
+      state.activeSeason = String(yr);
+      localStorage.setItem("private_oscar_active_season", state.activeSeason);
+
+      closeNewSeasonModal();
+      renderSeasonDropdown();
+      syncSeasonInputs();
+      renderAll();
+      await saveMovies();
+    }
 
     function loadConfigFromUrlOrStorage() {
       if (window.location.hash.startsWith("#setup=")) {
@@ -443,6 +590,8 @@
       closeModal("settingsModal");
       hideBanner();
       await loadMovies();
+      mergeMovieYearsIntoSeasons();
+      renderSeasonDropdown();
       renderAll();
     }
 
@@ -456,6 +605,8 @@
     async function manualRefresh() {
       showBanner("🔄 Szinkronizálás...");
       await loadMovies();
+      mergeMovieYearsIntoSeasons();
+      renderSeasonDropdown();
       renderAll();
       showBanner("✅ Naprakész a lista!");
       setTimeout(hideBanner, 2000);
@@ -523,6 +674,10 @@
           if (res.ok) {
             const data = await res.json();
             state.movies = data.record.movies || [];
+            if (Array.isArray(data.record.seasons)) {
+              state.seasons = [...new Set([...state.seasons, ...data.record.seasons])].sort((a, b) => b - a);
+              localStorage.setItem("private_oscar_seasons", JSON.stringify(state.seasons));
+            }
             localStorage.setItem("private_oscar_movies", JSON.stringify(state.movies));
           }
         } catch (err) {
@@ -532,6 +687,8 @@
     }
 
     async function saveMovies() {
+      mergeMovieYearsIntoSeasons();
+      renderSeasonDropdown();
       localStorage.setItem("private_oscar_movies", JSON.stringify(state.movies));
       renderAll();
 
@@ -543,7 +700,10 @@
               "Content-Type": "application/json",
               "X-Master-Key": config.binKey
             },
-            body: JSON.stringify({ movies: state.movies })
+            body: JSON.stringify({
+              movies: state.movies,
+              seasons: state.seasons
+            })
           });
         } catch (err) {
           showBanner("⚠️ Hiba a felhőbe mentéskor!");
@@ -794,7 +954,7 @@
     }
 
     function exportBackup() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ movies: state.movies }, null, 2));
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ movies: state.movies, seasons: state.seasons }, null, 2));
       const a = document.createElement("a");
       a.setAttribute("href", dataStr);
       a.setAttribute("download", `privat_oscar_mentes_${new Date().toISOString().slice(0,10)}.json`);
@@ -804,8 +964,8 @@
     }
 
     function getActiveSeasonYear() {
-      const season = document.getElementById("seasonSelect").value;
-      return season === "all" ? 2026 : parseInt(season, 10);
+      if (state.activeSeason === "all") return state.seasons[0] || 2026;
+      return parseInt(state.activeSeason, 10) || 2026;
     }
 
     function syncSeasonInputs() {
@@ -817,9 +977,8 @@
     }
 
     function getSeasonMovies() {
-      const season = document.getElementById("seasonSelect").value;
-      if (season === "all") return state.movies;
-      return state.movies.filter(m => m.watchedYear === parseInt(season, 10));
+      if (state.activeSeason === "all") return state.movies;
+      return state.movies.filter(m => m.watchedYear === parseInt(state.activeSeason, 10));
     }
 
     function hasAnyNomination(m) {
@@ -848,7 +1007,7 @@
           <div class="text-base sm:text-xl font-bold text-white mt-0.5">${totalCount} db</div>
         </div>
         <div class="min-w-[96px] lg:min-w-0 bg-red-950/30 border border-red-900/50 rounded-xl p-2.5 sm:p-3 shrink-0">
-          <div class="text-[10px] sm:text-[11px] text-red-300">${targetYear} premier</div>
+          <div class="text-[10px] sm:text-[11px] text-red-300">${state.activeSeason === 'all' ? 'Aktuális' : targetYear} premier</div>
           <div class="text-base sm:text-xl font-bold text-red-400 mt-0.5">${newReleasesCount} db</div>
         </div>
       `;
@@ -926,7 +1085,7 @@
       `;
 
       const cardsHtml = list.map(m => {
-        const isNew = m.releaseYear === targetYear;
+        const isNew = m.releaseYear === (state.activeSeason === "all" ? m.watchedYear : targetYear);
         const isNominated = hasAnyNomination(m);
         const hasP1 = (m.p1Overall && m.p1Overall.length > 0) || (m.p1NewRelease && m.p1NewRelease.length > 0);
         const hasP2 = (m.p2Overall && m.p2Overall.length > 0) || (m.p2NewRelease && m.p2NewRelease.length > 0);
@@ -953,7 +1112,6 @@
                 </div>
               </div>
 
-              <!-- Mobilon is kényelmesen nyomható szerkesztés / törlés sáv -->
               <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-gray-800/70">
                 <button onclick="openReplaceModal('${m.id}', '${m.title.replace(/'/g, "\\'")}')" title="Film cseréje" class="bg-gray-800 active:bg-amber-500 hover:bg-amber-500 hover:text-gray-950 text-amber-300 text-xs px-2.5 py-1 rounded-lg cursor-pointer transition">
                   ✏️
@@ -984,7 +1142,7 @@
             </div>
             <div class="divide-y divide-gray-800/60 text-xs">
               ${colMovies.length === 0 ? `<div class="p-3.5 text-gray-600 italic">Üres</div>` : colMovies.map(m => {
-                const isNew = m.releaseYear === targetYear;
+                const isNew = m.releaseYear === (state.activeSeason === "all" ? m.watchedYear : targetYear);
                 const p1Win = (m.p1Overall || []).includes(genre) || (m.p1NewRelease || []).includes(genre);
                 const p2Win = (m.p2Overall || []).includes(genre) || (m.p2NewRelease || []).includes(genre);
                 return `
@@ -1022,11 +1180,12 @@
       const suffix = state.oscarMode === "overall" ? "Overall" : "NewRelease";
       const field = `${role}${suffix}`;
 
-      const season = document.getElementById("seasonSelect").value;
-      const targetYear = getActiveSeasonYear();
+      const targetObj = state.movies.find(m => m.id === movieId);
+      const seasonYear = targetObj ? targetObj.watchedYear : getActiveSeasonYear();
 
+      // Csak ugyanabban a szezonban töröljük a korábbi választást
       state.movies.forEach(m => {
-        if (season === "all" || m.watchedYear === targetYear) {
+        if (m.watchedYear === seasonYear) {
           if (!m[field]) m[field] = [];
           if (m.id !== movieId) {
             m[field] = m[field].filter(g => g !== genre);
@@ -1034,13 +1193,12 @@
         }
       });
 
-      const target = state.movies.find(m => m.id === movieId);
-      if (target) {
-        if (!target[field]) target[field] = [];
-        if (target[field].includes(genre)) {
-          target[field] = target[field].filter(g => g !== genre);
+      if (targetObj) {
+        if (!targetObj[field]) targetObj[field] = [];
+        if (targetObj[field].includes(genre)) {
+          targetObj[field] = targetObj[field].filter(g => g !== genre);
         } else {
-          target[field].push(genre);
+          targetObj[field].push(genre);
         }
       }
 
@@ -1048,10 +1206,9 @@
     }
 
     function renderOscarWinnersSummary() {
-      const season = document.getElementById("seasonSelect").value;
-      const yearsToRender = season === "all"
-        ? [...new Set(state.movies.map(m => m.watchedYear))].sort((a, b) => b - a)
-        : [parseInt(season, 10)];
+      const yearsToRender = state.activeSeason === "all"
+        ? [...new Set([...state.seasons, ...state.movies.map(m => m.watchedYear)])].sort((a, b) => b - a)
+        : [parseInt(state.activeSeason, 10)];
 
       const suffix = state.oscarMode === "overall" ? "Overall" : "NewRelease";
       const p1Field = `p1${suffix}`;
@@ -1120,7 +1277,7 @@
 
       let list = getSeasonMovies();
       if (state.oscarMode === "newRelease") {
-        list = list.filter(m => m.releaseYear === targetYear);
+        list = list.filter(m => m.releaseYear === (state.activeSeason === "all" ? m.watchedYear : targetYear));
       }
 
       document.getElementById("oscarCategoriesContainer").innerHTML = GENRES.map(genre => {
@@ -1171,7 +1328,6 @@
                           <div class="text-[10px] text-gray-400">${m.releaseYear}</div>
                         </div>
 
-                        <!-- Érintésbarát szavazógombok: Maci / Cica -->
                         <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-gray-800/80">
                           <button onclick="toggleOscarVote('${m.id}', '${genre}', 'p1')" title="${config.p1Name} választása"
                             class="min-h-[38px] rounded-xl text-[11px] font-bold transition active:scale-95 cursor-pointer flex items-center justify-center gap-1 ${isP1 ? 'bg-blue-600 text-white shadow' : 'bg-gray-900 hover:bg-gray-800 text-gray-300'}">
@@ -1197,12 +1353,10 @@
       document.getElementById("importGenreSelect").innerHTML = GENRES.map(g => `<option value="${g}">${g}</option>`).join("");
     }
 
-    function changeSeason() {
-      syncSeasonInputs();
-      renderAll();
-    }
+    function switchTab(tabName, shouldScroll = true) {
+      state.activeTab = tabName;
+      localStorage.setItem("private_oscar_active_tab", tabName);
 
-    function switchTab(tabName) {
       ["library", "columns", "oscars", "import"].forEach(t => {
         document.getElementById(`view-${t}`).classList.add("hidden");
 
@@ -1234,12 +1388,17 @@
       }
 
       renderCurrentView();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
 
     function openModal(id) {
       if (id === "addModal") {
         syncSeasonInputs();
+      }
+      if (id === "settingsModal") {
+        renderSettingsSeasonsList();
       }
       document.getElementById(id).classList.remove("hidden");
     }
