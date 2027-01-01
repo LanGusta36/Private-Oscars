@@ -1377,12 +1377,16 @@
       const p2Field = `p2${suffix}`;
 
       let list = getSeasonMovies();
+      const compareYear = m => (state.activeSeason === "all" ? m.watchedYear : targetYear);
+
       if (state.oscarMode === "newRelease") {
-        list = list.filter(m => m.releaseYear === (state.activeSeason === "all" ? m.watchedYear : targetYear));
+        list = list.filter(m => m.releaseYear === compareYear(m));
+      } else {
+        list = list.filter(m => m.releaseYear !== compareYear(m));
       }
 
       document.getElementById("oscarCategoriesContainer").innerHTML = GENRES.map(genre => {
-        const nominees = list.filter(m => m.genres.includes(genre));
+        const nominees = list.filter(m => (m.genres && m.genres[0]) === genre);
         const p1Pick = nominees.find(m => (m[p1Field] || []).includes(genre));
         const p2Pick = nominees.find(m => (m[p2Field] || []).includes(genre));
 
